@@ -371,9 +371,7 @@ const isSetupOpen = () => E('setup-mod').classList.contains('open');
 window.PlayerManager = {
   tu: [],
   newIdxs: new Set(),
-  dragSrc: null,
-  touchSrc: null,
-  touchClone: null,
+  drag: null,
   open() {
     this.tu = [...State.cfg.usersList];
     const pv = E('pop-players');
@@ -415,11 +413,9 @@ window.PlayerManager = {
     this.tu.forEach((u, i) => {
       const r = C('li');
       r.className = 'pm-row' + (this.newIdxs.has(i) ? ' pm-new' : '');
-      r.draggable = true;
       r.dataset.idx = i;
       r.innerHTML = `<span class="pm-handle">⠿</span><input type="text" class="pm-input pm-inp" value="${esc(u)}" data-idx="${i}"><button class="mini-btn danger pm-del" data-idx="${i}" ${this.tu.length <= 1 ? 'disabled' : ''}>${EMOJIS.cls}</button>`;
-      this._bindDrag(r);
-      this._bindTouch(r.querySelector('.pm-handle'), r);
+      this._bindPointer(r.querySelector('.pm-handle'), r);
       frag.appendChild(r);
     });
     list.innerHTML = '';
@@ -436,70 +432,79 @@ window.PlayerManager = {
       }
     };
   },
-  _bindDrag(r) {
-    r.addEventListener('dragstart', (e) => {
-      this.dragSrc = r;
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', r.dataset.idx);
-      setTimeout(() => r.classList.add('pm-dragging'), 0);
-    });
-    r.addEventListener('dragover', (e) => {
+  _bindPointer(handle, row) {
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || this.drag) return;
       e.preventDefault();
-      if (r !== this.dragSrc) {
-        Q('.pm-row').forEach((el) => el.classList.remove('pm-drag-over'));
-        r.classList.add('pm-drag-over');
-      }
-    });
-    r.addEventListener('drop', (e) => {
-      e.preventDefault();
-      if (r !== this.dragSrc) {
-        const item = this.tu.splice(+this.dragSrc.dataset.idx, 1)[0];
-        this.tu.splice(+r.dataset.idx, 0, item);
-        this.render();
-      }
-    });
-    r.addEventListener('dragend', () => {
-      Q('.pm-row').forEach((el) => el.classList.remove('pm-dragging', 'pm-drag-over'));
-      this.dragSrc = null;
-    });
-  },
-  _bindTouch(handle, row) {
-    const opts = { passive: false };
-    handle.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      this.touchSrc = row;
-      const { top, left, width } = row.getBoundingClientRect();
+      const list = E('players-edit-list');
+      const rect = row.getBoundingClientRect();
       const clone = row.cloneNode(true);
       clone.classList.add('pm-touch-clone');
-      Object.assign(clone.style, { top: top + 'px', left: left + 'px', width: width + 'px' });
+      Object.assign(clone.style, { top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px', willChange: 'transform' });
       D.body.appendChild(clone);
-      this.touchClone = clone;
       row.classList.add('pm-dragging');
-    }, opts);
-    handle.addEventListener('touchmove', (e) => {
-      if (!this.touchClone) return;
-      e.preventDefault();
-      const { clientX, clientY } = e.touches[0];
-      this.touchClone.style.top = clientY - 22 + 'px';
-      Q('.pm-row').forEach((el) => el.classList.remove('pm-drag-over'));
-      D.elementsFromPoint(clientX, clientY)
-        .find((el) => el.classList.contains('pm-row') && el !== this.touchSrc)
-        ?.classList.add('pm-drag-over');
-    }, opts);
-    handle.addEventListener('touchend', (e) => {
-      if (!this.touchClone) return;
-      const { clientX, clientY } = e.changedTouches[0];
-      const over = D.elementsFromPoint(clientX, clientY)
-        .find((el) => el.classList.contains('pm-row') && el !== this.touchSrc);
-      this.touchClone.remove();
-      this.touchClone = null;
-      if (over) {
-        const item = this.tu.splice(+this.touchSrc.dataset.idx, 1)[0];
-        this.tu.splice(+over.dataset.idx, 0, item);
-      }
-      this.render();
-      this.touchSrc = null;
-    }, opts);
+      handle.setPointerCapture(e.pointerId);
+      const st = { y: e.clientY, startY: e.clientY, raf: 0 };
+      this.drag = st;
+      const flip = (n, move) => {
+        const before = n.getBoundingClientRect().top;
+        move();
+        const dy = before - n.getBoundingClientRect().top;
+        if (dy) n.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 160, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      };
+      const frame = () => {
+        st.raf = 0;
+        const lr = list.getBoundingClientRect();
+        const edge = st.y < lr.top + 36 ? -8 : st.y > lr.bottom - 36 ? 8 : 0;
+        if (edge) list.scrollTop += edge;
+        clone.style.transform = `translate3d(0,${st.y - st.startY}px,0)`;
+        const rel = st.y - lr.top + list.scrollTop;
+        const base = row.offsetParent === list ? 0 : list.offsetTop;
+        const mid = (el) => el.offsetTop - base + el.offsetHeight / 2;
+        for (let g = 0; g < 8; g++) {
+          const prev = row.previousElementSibling,
+            next = row.nextElementSibling;
+          if (prev && rel < mid(prev)) flip(prev, () => list.insertBefore(prev, row.nextSibling));
+          else if (next && rel > mid(next)) flip(next, () => list.insertBefore(next, row));
+          else break;
+        }
+        if (edge) st.raf = requestAnimationFrame(frame);
+      };
+      const move = (ev) => {
+        st.y = ev.clientY;
+        if (!st.raf) st.raf = requestAnimationFrame(frame);
+      };
+      const end = (ev) => {
+        if (this.drag !== st) return;
+        handle.removeEventListener('lostpointercapture', end);
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', end);
+        handle.removeEventListener('pointercancel', end);
+        cancelAnimationFrame(st.raf);
+        clone.remove();
+        this.drag = null;
+        Q('.pm-inp').forEach((inp) => {
+          this.tu[+inp.dataset.idx] = inp.value.trim() || `${T('ply')} ${+inp.dataset.idx + 1}`;
+        });
+        if (ev.type === 'pointerup') {
+          const old = this.tu.slice(),
+            ni = new Set();
+          [...list.children].forEach((li, p) => {
+            const o = +li.dataset.idx;
+            this.tu[p] = old[o];
+            if (this.newIdxs.has(o)) ni.add(p);
+          });
+          this.newIdxs = ni;
+        }
+        const sc = list.scrollTop;
+        this.render();
+        list.scrollTop = sc;
+      };
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+      handle.addEventListener('lostpointercapture', end);
+    });
   },
   add() {
     const i = this.tu.length;
