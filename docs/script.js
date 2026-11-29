@@ -12,7 +12,7 @@ let undoStack  = [],
   noteTimer  = null,
   dockTimer  = null;
 const EMOJIS = D.getElementById('emoji-bank').dataset;
-const APP_VER = '4.5.4 (Web)';
+const APP_VER = '4.5.5 (Web)';
 const SHARE_URL   = 'https://kevinr99089.github.io/Mgo-Tracker/?share=';
 const ALBUM_MIN   = 21;
 const ALBUM_MAX   = 26;
@@ -691,6 +691,7 @@ const UI = {
       bg.appendChild(a.view);
       const o = [];
       if (m === 0) {
+        const neb = [];
         for (let i = 0; i < 7; i++) {
           const sz = 45 + 40 * r(),
             rgb = c[~~(r() * c.length)],
@@ -714,8 +715,82 @@ const UI = {
           spr.anchor.set(0.5);
           spr.alpha = 0.55;
           a.stage.addChild(spr);
-          o.push({ spr, cx: cx2, cy: cy2, tx, ty, d, ph, sz });
+          o.push({ spr, cx: cx2, cy: cy2, tx, ty, d, ph });
+          neb.push({ spr, sz, q: 0.6 + 0.4 * r(), rot: r() * Math.PI, rs: (r() - 0.5) * 0.00006 });
         }
+        const dot = C('canvas');
+        dot.width = dot.height = 16;
+        const dg = dot.getContext('2d'),
+          dr = dg.createRadialGradient(8, 8, 0, 8, 8, 8);
+        dr.addColorStop(0, 'rgba(255,255,255,1)');
+        dr.addColorStop(0.35, 'rgba(255,255,255,0.35)');
+        dr.addColorStop(1, 'rgba(255,255,255,0)');
+        dg.fillStyle = dr;
+        dg.fillRect(0, 0, 16, 16);
+        const dotTex = new PIXI.Texture(new PIXI.BaseTexture(dot)),
+          sk = C('canvas');
+        sk.width = 96;
+        sk.height = 4;
+        const kg = sk.getContext('2d'),
+          kr = kg.createLinearGradient(0, 0, 96, 0);
+        kr.addColorStop(0, 'rgba(255,255,255,0)');
+        kr.addColorStop(1, 'rgba(255,255,255,0.9)');
+        kg.fillStyle = kr;
+        kg.fillRect(0, 1, 96, 2);
+        const tints = [0xffffff, 0xbfdbfe, 0xfbcfe8, 0xfde68a],
+          stars = [];
+        for (let i = 0; i < 36; i++) {
+          const spr = new PIXI.Sprite(dotTex);
+          spr.anchor.set(0.5);
+          spr.blendMode = PIXI.BLEND_MODES.ADD;
+          spr.tint = tints[~~(r() * tints.length)];
+          const z = 0.4 + 0.6 * r();
+          spr.width = spr.height = 3 + 6 * z;
+          a.stage.addChild(spr);
+          stars.push({ spr, fx: r(), fy: r(), z, sp: 0.0006 + 0.0016 * r(), ph: r() * Math.PI * 2 });
+        }
+        const shot = new PIXI.Sprite(new PIXI.Texture(new PIXI.BaseTexture(sk)));
+        shot.anchor.set(1, 0.5);
+        shot.blendMode = PIXI.BLEND_MODES.ADD;
+        shot.alpha = 0;
+        a.stage.addChild(shot);
+        let nextShot = performance.now() + 4000 + 5000 * r(),
+          shotT = -1,
+          shotX = 0,
+          shotY = 0;
+        a.ticker.add(() => {
+          const n = performance.now(),
+            W = a.screen.width,
+            H = a.screen.height;
+          neb.forEach((b) => {
+            b.spr.width = (b.sz / 100) * W;
+            b.spr.height = b.spr.width * b.q;
+            b.spr.rotation = b.rot + n * b.rs;
+          });
+          stars.forEach((st) => {
+            st.spr.x = st.fx * W;
+            st.spr.y = st.fy * H;
+            st.spr.alpha = st.z * (0.5 + 0.5 * Math.sin(n * st.sp + st.ph));
+          });
+          if (shotT < 0 && n > nextShot) {
+            shotT = n;
+            shotX = W * (0.45 + 0.5 * Math.random());
+            shotY = H * (0.05 + 0.3 * Math.random());
+          }
+          if (shotT >= 0) {
+            const k = (n - shotT) / 1100;
+            if (k >= 1) {
+              shotT = -1;
+              shot.alpha = 0;
+              nextShot = n + 7000 + 9000 * Math.random();
+            } else {
+              shot.x = shotX - k * W * 0.3;
+              shot.y = shotY + k * W * 0.12;
+              shot.rotation = Math.atan2(0.12, -0.3);
+              shot.alpha = Math.sin(k * Math.PI) * 0.8;
+            }
+          }
+        });
       } else if (m === 1) {
         const grads = [
           ['#3b41d8', '#6468f5'],
@@ -757,6 +832,29 @@ const UI = {
           cx2.strokeStyle = 'rgba(255,255,255,0.42)';
           cx2.lineWidth = 3;
           cx2.stroke();
+          const gl = cx2.createLinearGradient(0, 0, TW, TH * 0.6);
+          gl.addColorStop(0, 'rgba(255,255,255,0.3)');
+          gl.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+          gl.addColorStop(1, 'rgba(255,255,255,0)');
+          cx2.fillStyle = gl;
+          cx2.fillRect(0, 0, TW, TH);
+          cx2.strokeStyle = 'rgba(255,255,255,0.2)';
+          cx2.lineWidth = 2;
+          cx2.strokeRect(14, 14, TW - 28, TH - 28);
+          cx2.beginPath();
+          cx2.arc(TW / 2, TH / 2, 46, 0, Math.PI * 2);
+          cx2.lineWidth = 3;
+          cx2.stroke();
+          cx2.fillStyle = 'rgba(255,255,255,0.22)';
+          [
+            [TW / 2, TH / 2, 10],
+            [32, 34, 6],
+            [TW - 32, TH - 34, 6],
+          ].forEach(([px, py, pr]) => {
+            cx2.beginPath();
+            cx2.arc(px, py, pr, 0, Math.PI * 2);
+            cx2.fill();
+          });
           const spr = new PIXI.Sprite(new PIXI.Texture(new PIXI.BaseTexture(oc)));
           spr.anchor.set(0.5);
           spr.alpha = 0.68;
@@ -765,6 +863,7 @@ const UI = {
           spr.width = sz;
           spr.height = sz * 1.4;
           o.push({
+            bsx: spr.scale.x,
             spr,
             sx: (((i % 2) + 0.1 + r() * 0.8) / 2) * 0.9,
             sy: ((Math.floor(i / 2) + 0.1 + r() * 0.8) / 3) * 0.9,
@@ -779,7 +878,7 @@ const UI = {
       } else if (m === 3) {
         bg.style.background = '#020204';
         const goo = new PIXI.Container(),
-          blur = new PIXI.BlurFilter(16, 4);
+          blur = new PIXI.BlurFilter(16, 3);
         blur.padding = 200;
         const thresh = new PIXI.Filter(
           null,
@@ -832,6 +931,11 @@ const UI = {
             ti: 0.12 + 0.18 * r(),
           });
         }
+        const glow = new PIXI.Sprite(shTex);
+        glow.anchor.set(0.5);
+        glow.tint = pal[0];
+        glow.blendMode = PIXI.BLEND_MODES.ADD;
+        a.stage.addChild(glow);
         const BUOY = 5.0,
           DAMP = 0.988,
           FIXED_DT = 1 / 60,
@@ -909,6 +1013,13 @@ const UI = {
             physStep(n);
             acc -= FIXED_DT;
           }
+          const gW = a.screen.width || window.innerWidth,
+            gH = a.screen.height || window.innerHeight;
+          glow.x = gW / 2;
+          glow.y = gH * 1.02;
+          glow.width = gW * 1.5;
+          glow.height = gH * 0.4;
+          glow.alpha = 0.2 + 0.07 * Math.sin(n * 0.0005);
           blobs.forEach((b) => {
             b.spr.x = b.x;
             b.spr.y = b.y;
@@ -922,20 +1033,147 @@ const UI = {
         const gH4 = () => a.screen.height || window.innerHeight;
         const getVT = () => (a.screen.height || window.innerHeight * 1.6) * 0.1;
         const getVB = () => (a.screen.height || window.innerHeight * 1.6) * 0.8;
-        const bTs = 64,
-          bOc = C('canvas');
-        bOc.width = bOc.height = bTs;
-        const bCtx = bOc.getContext('2d');
-        bCtx.beginPath();
-        bCtx.arc(32, 32, 26, 0, Math.PI * 2);
-        bCtx.strokeStyle = 'rgba(160,220,255,0.85)';
-        bCtx.lineWidth = 2;
-        bCtx.stroke();
-        bCtx.beginPath();
-        bCtx.arc(22, 20, 8, 0, Math.PI * 2);
-        bCtx.fillStyle = 'rgba(255,255,255,0.28)';
-        bCtx.fill();
-        const bubTex = new PIXI.Texture(new PIXI.BaseTexture(bOc));
+        const mkTex = (w, h, fn) => {
+          const oc = C('canvas');
+          oc.width = w;
+          oc.height = h;
+          fn(oc.getContext('2d'), w, h);
+          return new PIXI.Texture(new PIXI.BaseTexture(oc));
+        };
+        const bubTex = mkTex(64, 64, (g) => {
+          g.beginPath();
+          g.arc(32, 32, 26, 0, Math.PI * 2);
+          g.strokeStyle = 'rgba(160,220,255,0.85)';
+          g.lineWidth = 2;
+          g.stroke();
+          g.beginPath();
+          g.arc(22, 20, 8, 0, Math.PI * 2);
+          g.fillStyle = 'rgba(255,255,255,0.28)';
+          g.fill();
+        });
+        const causTex = (rep) =>
+          mkTex(256, 1024, (g, w, h) => {
+            g.lineWidth = 2.2;
+            g.strokeStyle = 'rgba(170,235,255,0.6)';
+            g.shadowColor = 'rgba(120,210,255,0.9)';
+            g.shadowBlur = 6;
+            for (let i = 0; i < rep; i++) {
+              const x = r() * 256,
+                y = r() * 1024,
+                rx = 18 + 30 * r(),
+                ry = 10 + 18 * r(),
+                rot = r() * Math.PI;
+              for (let ox = -256; ox <= 256; ox += 256)
+                for (let oy = -1024; oy <= 1024; oy += 1024) {
+                  g.beginPath();
+                  g.ellipse(x + ox, y + oy, rx, ry, rot, 0, Math.PI * 1.5);
+                  g.stroke();
+                }
+            }
+            g.shadowBlur = 0;
+            g.shadowColor = 'transparent';
+            g.globalCompositeOperation = 'destination-in';
+            const fg = g.createLinearGradient(0, 0, 0, h);
+            fg.addColorStop(0, 'rgba(0,0,0,1)');
+            fg.addColorStop(0.55, 'rgba(0,0,0,0)');
+            fg.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = fg;
+            g.fillRect(0, 0, w, h);
+          });
+        const fishTex = mkTex(96, 44, (g) => {
+          g.fillStyle = 'rgba(255,255,255,0.9)';
+          g.beginPath();
+          g.moveTo(24, 22);
+          g.lineTo(2, 6);
+          g.quadraticCurveTo(11, 22, 2, 38);
+          g.closePath();
+          g.fill();
+          g.beginPath();
+          g.moveTo(40, 11);
+          g.quadraticCurveTo(54, 0, 66, 10);
+          g.closePath();
+          g.fill();
+          const bd = g.createLinearGradient(0, 8, 0, 36);
+          bd.addColorStop(0, '#f2f9ff');
+          bd.addColorStop(1, '#8fb0c8');
+          g.fillStyle = bd;
+          g.beginPath();
+          g.ellipse(52, 22, 40, 14, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.5)';
+          g.beginPath();
+          g.ellipse(54, 28, 30, 5, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#0b1b2b';
+          g.beginPath();
+          g.arc(78, 18, 2.6, 0, Math.PI * 2);
+          g.fill();
+        });
+        const padTex = mkTex(120, 36, (g) => {
+          const gr = g.createLinearGradient(0, 4, 0, 32);
+          gr.addColorStop(0, '#4ade80');
+          gr.addColorStop(1, '#166534');
+          g.fillStyle = gr;
+          g.beginPath();
+          g.moveTo(60, 18);
+          g.ellipse(60, 18, 56, 13, 0, 0.2, Math.PI * 2 - 0.2);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = 'rgba(10,60,30,0.7)';
+          g.lineWidth = 2;
+          g.stroke();
+        });
+        const flowTex = mkTex(40, 40, (g) => {
+          for (let i = 0; i < 8; i++) {
+            g.save();
+            g.translate(20, 22);
+            g.rotate((i / 8) * Math.PI * 2);
+            g.fillStyle = i % 2 ? '#f9a8d4' : '#fbcfe8';
+            g.beginPath();
+            g.ellipse(0, -9, 4.5, 10, 0, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+          }
+          g.fillStyle = '#fde047';
+          g.beginPath();
+          g.arc(20, 22, 4, 0, Math.PI * 2);
+          g.fill();
+        });
+        const rayTex = mkTex(128, 512, (g, w, h) => {
+          const rg = g.createLinearGradient(0, 0, 0, h);
+          rg.addColorStop(0, 'rgba(120,210,255,0.34)');
+          rg.addColorStop(0.5, 'rgba(80,170,255,0.11)');
+          rg.addColorStop(1, 'rgba(20,80,180,0)');
+          g.fillStyle = rg;
+          g.fillRect(0, 0, w, h);
+          g.globalCompositeOperation = 'destination-in';
+          const hg = g.createLinearGradient(0, 0, w, 0);
+          hg.addColorStop(0, 'rgba(0,0,0,0)');
+          hg.addColorStop(0.5, 'rgba(0,0,0,1)');
+          hg.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = hg;
+          g.fillRect(0, 0, w, h);
+        });
+        const shadTex = mkTex(64, 256, (g, w, h) => {
+          const vg = g.createLinearGradient(0, 0, 0, h);
+          vg.addColorStop(0, 'rgba(1,10,26,0.8)');
+          vg.addColorStop(1, 'rgba(1,10,26,0)');
+          g.fillStyle = vg;
+          g.fillRect(0, 0, w, h);
+          g.globalCompositeOperation = 'destination-in';
+          const hg = g.createLinearGradient(0, 0, w, 0);
+          hg.addColorStop(0, 'rgba(0,0,0,0)');
+          hg.addColorStop(0.2, 'rgba(0,0,0,1)');
+          hg.addColorStop(0.8, 'rgba(0,0,0,1)');
+          hg.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = hg;
+          g.fillRect(0, 0, w, h);
+        });
+        const wy = (x, n, W, vT) =>
+          vT +
+          12 +
+          Math.sin((x / W) * Math.PI * 4.5 + n * 0.0009) * 14 +
+          Math.sin((x / W) * Math.PI * 2.5 + n * 0.0013) * 8;
         const bubbles4 = [];
         const vbI = gH4() * 1.1,
           vtI = gH4() * 0.1;
@@ -957,40 +1195,53 @@ const UI = {
           });
           a.stage.addChild(spr);
         }
+        const tints = [0xffa94d, 0x7dd3fc, 0xfde68a, 0xf9a8d4, 0x86efac];
+        const fish4 = [];
+        for (let i = 0; i < 6; i++) {
+          const z = 0.4 + 0.6 * r(),
+            spr = new PIXI.Sprite(fishTex);
+          spr.anchor.set(0.5);
+          spr.tint = tints[i % tints.length];
+          spr.alpha = 0.3 + 0.45 * z;
+          a.stage.addChild(spr);
+          fish4.push({
+            spr,
+            s: 0.3 + 0.38 * z,
+            x: r() * gW4(),
+            fy: 0.22 + 0.62 * r(),
+            dir: r() < 0.5 ? -1 : 1,
+            spd: (0.25 + 0.5 * r()) * z,
+            ph: r() * Math.PI * 2,
+          });
+        }
         const rayContainer4 = new PIXI.Container();
-        const rayBlur4 = new PIXI.BlurFilter(14, 2);
-        rayBlur4.padding = 120;
-        rayContainer4.filters = [rayBlur4];
         a.stage.addChild(rayContainer4);
-        const rayDefs4 = [];
-        const raySprites4 = [];
-        const rayTexture4 = (() => {
-          const rc = C('canvas');
-          rc.width = 200;
-          rc.height = 700;
-          const rx = rc.getContext('2d');
-          const rg = rx.createLinearGradient(0, 0, 0, 700);
-          rg.addColorStop(0, 'rgba(120,210,255,0.30)');
-          rg.addColorStop(0.5, 'rgba(80,170,255,0.10)');
-          rg.addColorStop(1, 'rgba(20,80,180,0)');
-          rx.fillStyle = rg;
-          rx.fillRect(0, 0, 200, 700);
-          return new PIXI.Texture(new PIXI.BaseTexture(rc));
-        })();
+        const rayDefs4 = [],
+          raySprites4 = [];
         for (let i = 0; i < 6; i++) {
           rayDefs4.push({
             cx: 0.08 + 0.84 * (i / 5),
-            topW: 3 + 5 * r(),
-            botFrac: 0.038 + 0.022 * r(),
+            botFrac: 0.05 + 0.03 * r(),
             ph: r() * Math.PI * 2,
             spd: 0.00025 + 0.00015 * r(),
             drift: 0.025 + 0.015 * r(),
           });
-          const spr = new PIXI.Sprite(rayTexture4);
+          const spr = new PIXI.Sprite(rayTex);
           spr.anchor.set(0.5, 0);
           rayContainer4.addChild(spr);
           raySprites4.push(spr);
         }
+        const mkCaus = (rep, scale, al) => {
+          const t = causTex(rep);
+          t.baseTexture.wrapMode = PIXI.WRAP_MODES.REPEAT;
+          const ts = new PIXI.TilingSprite(t, gW4(), 100);
+          ts.blendMode = PIXI.BLEND_MODES.ADD;
+          ts.alpha = al;
+          ts.tileScale.set(scale);
+          a.stage.addChild(ts);
+          return ts;
+        };
+        const caus1 = mkCaus(36, 1.4, 0.09);
         const waveGfx4 = new PIXI.Graphics();
         a.stage.addChild(waveGfx4);
         const swGfx4 = new PIXI.Graphics();
@@ -999,20 +1250,40 @@ const UI = {
           { rx: 0.03, h: 0.42, w: 8, cl: 0x22c55e, al: 0.92 },
           { rx: 0.08, h: 0.3, w: 6, cl: 0x16a34a, al: 0.82 },
           { rx: 0.13, h: 0.22, w: 5, cl: 0x15803d, al: 0.72 },
+          { rx: 0.05, h: 0.16, w: 4, cl: 0x4ade80, al: 0.6 },
           { rx: 0.87, h: 0.24, w: 5, cl: 0x15803d, al: 0.72 },
           { rx: 0.92, h: 0.38, w: 8, cl: 0x22c55e, al: 0.9 },
           { rx: 0.97, h: 0.28, w: 6, cl: 0x16a34a, al: 0.78 },
+          { rx: 0.94, h: 0.17, w: 4, cl: 0x4ade80, al: 0.6 },
         ];
+        const pads4 = [];
+        for (let i = 0; i < 4; i++) {
+          const spr = new PIXI.Sprite(padTex);
+          spr.anchor.set(0.5, 0.65);
+          const s = 0.55 + 0.45 * r();
+          const sh = new PIXI.Sprite(shadTex);
+          sh.anchor.set(0.5, 0);
+          a.stage.addChild(sh);
+          a.stage.addChild(spr);
+          let fl = null;
+          if (i % 2 === 0) {
+            fl = new PIXI.Sprite(flowTex);
+            fl.anchor.set(0.5, 0.85);
+            a.stage.addChild(fl);
+          }
+          pads4.push({ spr, sh, fl, s, x: (i + 0.2 + 0.6 * r()) * (gW4() / 4), spd: 0.05 + 0.07 * r() });
+        }
         a.ticker.add(() => {
           const n = performance.now(),
+            dt = Math.min(a.ticker.deltaMS, 50) / 16.667,
             W = gW4();
           const vT = getVT(),
             vB = getVB(),
             vH = vB - vT;
           bubbles4.forEach((b) => {
-            b.wph += b.wspd;
-            b.x += b.drift + Math.sin(b.wph) * 0.5;
-            b.y -= b.spd;
+            b.wph += b.wspd * dt;
+            b.x += (b.drift + Math.sin(b.wph) * 0.5) * dt;
+            b.y -= b.spd * dt;
             if (b.y < vT - b.sz * 3) {
               b.y = vB + b.sz * 3;
               b.x = r() * W;
@@ -1020,50 +1291,52 @@ const UI = {
             b.spr.x = b.x;
             b.spr.y = b.y;
           });
+          fish4.forEach((f) => {
+            f.x += f.spd * f.dir * dt;
+            f.ph += 0.03 * dt;
+            if (f.x > W + 80) f.x = -80;
+            else if (f.x < -80) f.x = W + 80;
+            const sp = f.spr;
+            sp.x = f.x;
+            sp.y = vT + 40 + f.fy * (vH - 80) + Math.sin(f.ph) * 8;
+            sp.scale.set(f.s * f.dir, f.s * (1 + 0.05 * Math.sin(f.ph * 4)));
+            sp.rotation = Math.cos(f.ph) * 0.07 * f.dir;
+          });
           rayDefs4.forEach((rd, i) => {
-            rd.ph += rd.spd;
+            rd.ph += rd.spd * dt;
             const spr = raySprites4[i];
-            const cx = (rd.cx + Math.sin(rd.ph) * rd.drift) * W;
-            const bw = rd.botFrac * W;
-            spr.x = cx;
+            spr.x = (rd.cx + Math.sin(rd.ph) * rd.drift) * W;
             spr.y = vT;
-            spr.width = bw * 2;
+            spr.width = rd.botFrac * W * 2;
             spr.height = vB - vT;
             spr.rotation = Math.sin(rd.ph * 0.7 + i) * 0.08;
             spr.alpha = 0.22 + 0.12 * Math.sin(rd.ph * 1.3 + i * 0.5);
           });
+          caus1.width = W;
+          caus1.height = 790;
+          caus1.y = vT + 10;
+          caus1.tilePosition.set(n * 0.008, 0);
+          caus1.alpha = 0.09 * (0.8 + 0.2 * Math.sin(n * 0.0008));
+          const steps = 32;
           waveGfx4.clear();
-          const steps = 60,
-            wpts4 = [];
           waveGfx4.beginFill(0x1e6fa0, 0.52);
           waveGfx4.moveTo(0, vT - 10);
-          for (let i = 0; i <= steps; i++) {
-            const x = (i / steps) * W;
-            const y =
-              vT +
-              12 +
-              Math.sin((i / steps) * Math.PI * 4.5 + n * 0.0009) * 14 +
-              Math.sin((i / steps) * Math.PI * 2.5 + n * 0.0013) * 8;
-            wpts4.push({ x, y });
-            waveGfx4.lineTo(x, y);
-          }
+          for (let i = 0; i <= steps; i++) waveGfx4.lineTo((i / steps) * W, wy((i / steps) * W, n, W, vT));
           waveGfx4.lineTo(W, vT - 10);
           waveGfx4.closePath();
           waveGfx4.endFill();
           waveGfx4.lineStyle(2.5, 0x7dd3fc, 0.82);
-          waveGfx4.moveTo(wpts4[0].x, wpts4[0].y);
-          for (let i = 1; i < wpts4.length; i++) waveGfx4.lineTo(wpts4[i].x, wpts4[i].y);
+          waveGfx4.moveTo(0, wy(0, n, W, vT));
+          for (let i = 1; i <= steps; i++) waveGfx4.lineTo((i / steps) * W, wy((i / steps) * W, n, W, vT));
           waveGfx4.lineStyle(0);
           waveGfx4.beginFill(0x0e4a70, 0.35);
           waveGfx4.moveTo(0, vT - 10);
           for (let i = 0; i <= steps; i++) {
-            const x = (i / steps) * W;
-            const y =
-              vT -
-              2 +
-              Math.sin((i / steps) * Math.PI * 3.2 + n * 0.0011 + 1.5) * 9 +
-              Math.cos((i / steps) * Math.PI * 2 + n * 0.0008) * 5;
-            waveGfx4.lineTo(x, y);
+            const t = i / steps;
+            waveGfx4.lineTo(
+              t * W,
+              vT - 2 + Math.sin(t * Math.PI * 3.2 + n * 0.0011 + 1.5) * 9 + Math.cos(t * Math.PI * 2 + n * 0.0008) * 5
+            );
           }
           waveGfx4.lineTo(W, vT - 10);
           waveGfx4.closePath();
@@ -1078,26 +1351,32 @@ const UI = {
               s2 = Math.sin(t + 0.9) * 18;
             swGfx4.lineStyle(sw.w, sw.cl, sw.al);
             swGfx4.moveTo(bx, by);
-            swGfx4.bezierCurveTo(
-              bx + s1,
-              by - swH * 0.33,
-              bx - s2,
-              by - swH * 0.66,
-              bx + s1 * 0.5,
-              by - swH
-            );
+            swGfx4.bezierCurveTo(bx + s1, by - swH * 0.33, bx - s2, by - swH * 0.66, bx + s1 * 0.5, by - swH);
             const mx = bx + s1 * 0.4,
               my = by - swH * 0.55;
             swGfx4.lineStyle(sw.w - 1, sw.cl, sw.al * 0.7);
             swGfx4.moveTo(mx, my);
-            swGfx4.bezierCurveTo(
-              mx + 10,
-              my - swH * 0.12,
-              mx + 20,
-              my - swH * 0.18,
-              mx + 14,
-              my - swH * 0.22
-            );
+            swGfx4.bezierCurveTo(mx + 10, my - swH * 0.12, mx + 20, my - swH * 0.18, mx + 14, my - swH * 0.22);
+          });
+          pads4.forEach((p) => {
+            p.x += p.spd * dt;
+            if (p.x > W + 70) p.x = -70;
+            const y = wy(p.x, n, W, vT) + 3,
+              sl = (wy(p.x + 8, n, W, vT) - wy(p.x - 8, n, W, vT)) / 16;
+            p.spr.x = p.x;
+            p.spr.y = y;
+            p.spr.scale.set(p.s);
+            p.spr.rotation = Math.atan(sl) * 0.8;
+            p.sh.x = p.x;
+            p.sh.y = y;
+            p.sh.width = 105 * p.s;
+            p.sh.height = 150 + 130 * p.s;
+            if (p.fl) {
+              p.fl.x = p.x - 6 * p.s;
+              p.fl.y = y - 4 * p.s;
+              p.fl.scale.set(p.s * 0.8);
+              p.fl.rotation = p.spr.rotation;
+            }
           });
         });
       } else if (m === 5) {
@@ -1786,10 +2065,12 @@ const UI = {
               b.spr.y = b.sy * H + b.ty * H * p;
               if (b.sz) b.spr.width = b.spr.height = (b.sz / 100) * W;
               if (b.r1 !== undefined) b.spr.rotation = b.r0 + (b.r1 - b.r0) * p;
+              if (b.bsx) b.spr.scale.x = b.bsx * (0.9 + 0.1 * Math.cos((n / b.d) * Math.PI * 3.4 + b.ph));
             }
           }
         });
       }
+      if (m <= 3) a.ticker.maxFPS = 30;
       pixiApp = () => a.destroy(true, { children: true, texture: true, baseTexture: true });
       if (State.cfg.ambStatic)
         setTimeout(() => a.ticker.stop(), m === 2 || m === 3 || m >= 5 ? 350 : 50);
@@ -1927,8 +2208,21 @@ const UI = {
         { dy: -iH + 15, hw: Math.round(iW * 0.26), c: DEAR, rc: '#201808' },
         { dy: -iH + 17, hw: Math.round(iW * 0.11), c: DEAR, rc: '#201808' },
       ];
-      const drawScene5 = (n) => {
-        pc.clearRect(0, 0, PW, PH);
+      const mkLayer = (fn) => {
+        const cv = C('canvas');
+        cv.width = PW;
+        cv.height = PH;
+        const g = cv.getContext('2d');
+        fn((x, y, w, h, col) => {
+          if (w < 1 || h < 1) return;
+          g.fillStyle = col;
+          g.fillRect(~~x, ~~y, ~~w, ~~h);
+        });
+        return cv;
+      };
+      const moonX = Math.round(PW * 0.16),
+        moonY = Math.round(waterY * 0.14);
+      const skyL = mkLayer((f) => {
         [
           [0, 0.07, SKY[0]],
           [0.07, 0.15, SKY[1]],
@@ -1938,7 +2232,29 @@ const UI = {
           [0.39, 0.47, SKY[5]],
           [0.47, 0.54, SKY[6]],
           [0.54, waterY / PH, SKY[7]],
-        ].forEach(([y0, y1, col]) => fp(0, ~~(y0 * PH), PW, Math.ceil((y1 - y0) * PH) + 1, col));
+        ].forEach(([y0, y1, col]) => f(0, ~~(y0 * PH), PW, Math.ceil((y1 - y0) * PH) + 1, col));
+        f(moonX - 2, moonY, 5, 7, '#f4f1d8');
+        f(moonX - 3, moonY + 1, 7, 5, '#f4f1d8');
+        f(moonX - 1, moonY + 2, 2, 2, '#d8d4b8');
+        f(moonX + 1, moonY + 4, 1, 1, '#d8d4b8');
+      });
+      const mtnL = mkLayer((f) => {
+        for (let x = 0; x < PW; x++) {
+          const h = mtF[x];
+          if (h > 0) f(x, waterY - h, 1, h, MT1);
+        }
+        for (let x = 0; x < PW; x++) {
+          const h = mtN[x];
+          if (h > 0) {
+            f(x, waterY - h, 1, h, MT2);
+            const sh = h - snowThr;
+            if (sh > 0) f(x, waterY - h, 1, Math.min(sh, 6), SN);
+          }
+        }
+      });
+      const drawScene5 = (n) => {
+        pc.clearRect(0, 0, PW, PH);
+        pc.drawImage(skyL, 0, 0);
         stars5.forEach((s) => {
           if (--s.t <= 0) {
             s.on = !s.on;
@@ -1946,18 +2262,7 @@ const UI = {
           }
           if (s.on) fp(s.x, s.y, 1, 1, STAR);
         });
-        for (let x = 0; x < PW; x++) {
-          const h = mtF[x];
-          if (h > 0) fp(x, waterY - h, 1, h, MT1);
-        }
-        for (let x = 0; x < PW; x++) {
-          const h = mtN[x];
-          if (h > 0) {
-            fp(x, waterY - h, 1, h, MT2);
-            const sh = h - snowThr;
-            if (sh > 0) fp(x, waterY - h, 1, Math.min(sh, 6), SN);
-          }
-        }
+        pc.drawImage(mtnL, 0, 0);
         for (let y = wfSY; y < waterY; y++) {
           const wx = wfPX(y);
           fp(wx - 1, y, 4, 1, WF);
@@ -1979,13 +2284,31 @@ const UI = {
         const hbY = iy - iH - 2;
         fp(hbX, hbY - 14, 20, 14, HOUS);
         fp(hbX + 4, hbY - 25, 3, 12, CHIM);
+        pc.save();
+        for (let k = 0; k < 5; k++) {
+          const t = (n * 0.00035 + k / 5) % 1;
+          pc.globalAlpha = 0.5 * (1 - t);
+          fp(hbX + 5 + Math.sin(t * 7 + k) * 2 + t * 5, hbY - 27 - t * 15, 1 + ~~(t * 2), 1 + ~~(t * 2), '#c8d4e0');
+        }
+        pc.restore();
         for (let ry = 0; ry < 12; ry++) {
           const rw = 12 - ry;
           fp(hbX + 10 - rw, hbY - 14 - ry, rw * 2, 1, ROOF);
         }
         fp(hbX + 6, hbY - 6, 8, 6, DOOR);
-        fp(hbX + 1, hbY - 12, 6, 4, WIN);
-        fp(hbX + 13, hbY - 12, 5, 4, WIN);
+        for (let k = 0; k < 4; k++) {
+          const t = n * 0.0007 + k * 1.9;
+          fp(
+            iX - iW * 0.5 + k * iW * 0.3 + Math.sin(t) * 5,
+            iy - iH - 8 - ((k * 7) % 9) + Math.cos(t * 1.3) * 3,
+            1,
+            1,
+            Math.sin(t * 3) > 0 ? '#e8ff90' : '#7ac060'
+          );
+        }
+        const winC = Math.sin(n * 0.0021) > 0.55 ? '#ffe8a0' : '#ffd070';
+        fp(hbX + 1, hbY - 12, 6, 4, winC);
+        fp(hbX + 13, hbY - 12, 5, 4, winC);
         const t1x = hbX - 9,
           t1y = hbY - 1;
         fp(t1x + 3, t1y - 9, 2, 9, TRNK);
@@ -2031,6 +2354,11 @@ const UI = {
           fp(sx, sy, sw, 1, WSHIM);
           fp(PW - sx - sw, sy + 1, sw, 1, WSHIM);
         });
+        pc.save();
+        pc.globalAlpha = 0.4;
+        for (let k = 0; k < 6; k++)
+          fp(moonX - 2 + ~~(Math.sin(n * 0.002 + k * 1.3) * 2), waterY + 4 + k * 3, 5 - (k >> 1), 1, '#e8e4c0');
+        pc.restore();
         const rX = wfPX(waterY);
         [4, 8, 13].forEach((rd, i) => {
           if (Math.sin(n * 0.003 + i * 1.2) > 0.0) {
@@ -2099,10 +2427,11 @@ const UI = {
         pc.restore();
       };
       let _rafId5 = 0,
-        _fc5 = 0;
-      const _tick5 = () => {
+        _last5 = 0;
+      const _tick5 = (ts) => {
         _rafId5 = requestAnimationFrame(_tick5);
-        if (++_fc5 % 4 !== 0) return;
+        if (ts - _last5 < 62) return;
+        _last5 = ts;
         drawScene5(performance.now());
       };
       pixiApp = () => cancelAnimationFrame(_rafId5);
