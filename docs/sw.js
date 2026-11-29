@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mgo-tracker-4.5.5 (Web)-f39e7ad7';
+const CACHE_NAME = 'mgo-tracker-4.5.5 (Web)-ab04d9ee';
 const CORE_ASSETS = ['./', './index.html', './style.css', './script.js', './manifest.json'];
 
 self.addEventListener('install', (event) => {
