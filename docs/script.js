@@ -440,7 +440,7 @@ window.PlayerManager = {
       const rect = row.getBoundingClientRect();
       const clone = row.cloneNode(true);
       clone.classList.add('pm-touch-clone');
-      Object.assign(clone.style, { top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px', willChange: 'transform' });
+      Object.assign(clone.style, { top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px', willChange: 'transform', transition: 'none' });
       D.body.appendChild(clone);
       row.classList.add('pm-dragging');
       handle.setPointerCapture(e.pointerId);
@@ -457,7 +457,6 @@ window.PlayerManager = {
         const lr = list.getBoundingClientRect();
         const edge = st.y < lr.top + 36 ? -8 : st.y > lr.bottom - 36 ? 8 : 0;
         if (edge) list.scrollTop += edge;
-        clone.style.transform = `translate3d(0,${st.y - st.startY}px,0)`;
         const rel = st.y - lr.top + list.scrollTop;
         const base = row.offsetParent === list ? 0 : list.offsetTop;
         const mid = (el) => el.offsetTop - base + el.offsetHeight / 2;
@@ -472,6 +471,7 @@ window.PlayerManager = {
       };
       const move = (ev) => {
         st.y = ev.clientY;
+        clone.style.transform = `translate3d(0,${st.y - st.startY}px,0)`;
         if (!st.raf) st.raf = requestAnimationFrame(frame);
       };
       const end = (ev) => {
@@ -481,24 +481,36 @@ window.PlayerManager = {
         handle.removeEventListener('pointerup', end);
         handle.removeEventListener('pointercancel', end);
         cancelAnimationFrame(st.raf);
-        clone.remove();
-        this.drag = null;
-        Q('.pm-inp').forEach((inp) => {
-          this.tu[+inp.dataset.idx] = inp.value.trim() || `${T('ply')} ${+inp.dataset.idx + 1}`;
-        });
-        if (ev.type === 'pointerup') {
-          const old = this.tu.slice(),
-            ni = new Set();
-          [...list.children].forEach((li, p) => {
-            const o = +li.dataset.idx;
-            this.tu[p] = old[o];
-            if (this.newIdxs.has(o)) ni.add(p);
+        const finish = (apply) => {
+          clone.remove();
+          this.drag = null;
+          Q('.pm-inp').forEach((inp) => {
+            this.tu[+inp.dataset.idx] = inp.value.trim() || `${T('ply')} ${+inp.dataset.idx + 1}`;
           });
-          this.newIdxs = ni;
-        }
-        const sc = list.scrollTop;
-        this.render();
-        list.scrollTop = sc;
+          if (apply) {
+            const old = this.tu.slice(),
+              ni = new Set();
+            [...list.children].forEach((li, p) => {
+              const o = +li.dataset.idx;
+              this.tu[p] = old[o];
+              if (this.newIdxs.has(o)) ni.add(p);
+            });
+            this.newIdxs = ni;
+          }
+          const sc = list.scrollTop;
+          this.render();
+          list.scrollTop = sc;
+        };
+        const dropped = ev.type === 'pointerup',
+          from = st.y - st.startY,
+          to = row.getBoundingClientRect().top - rect.top;
+        if (!dropped || Math.abs(from - to) < 1) return finish(dropped);
+        const done = () => this.drag === st && finish(true);
+        clone.animate(
+          [{ transform: `translate3d(0,${from}px,0)` }, { transform: `translate3d(0,${to}px,0)` }],
+          { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }
+        ).onfinish = done;
+        setTimeout(done, 450);
       };
       handle.addEventListener('pointermove', move);
       handle.addEventListener('pointerup', end);
