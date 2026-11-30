@@ -2868,15 +2868,12 @@ const UI = {
       `<button class="mini-btn print-launch-btn" data-action="do-print">${T('print_btn')}</button>`
     );
   },
-  // Hauteur de la fenêtre Cartes dorées telle qu'elle serait avec 25 albums
-  // (au-delà, on scrolle : l'album 26 et suivants ne grandissent pas la fenêtre)
   GOLD_REF_ALBUMS: 25,
   goldRefHeight() {
     const gb = E('mod-gold') && E('mod-gold').querySelector('.modal-box');
     const body = gb && gb.querySelector('.modal-body');
     if (!gb || !body) return 0;
     if (GoldNote.panelOpen) return this._goldRefH || 0;
-    // Mesure mise en cache : elle ne dépend que de la largeur de la fenêtre et du texte d'aide
     const hint = E('gold-click-hint');
     const key = gb.offsetWidth + '|' + (hint ? hint.textContent : '');
     if (this._goldRefH && key === this._goldRefKey) return this._goldRefH;
@@ -2904,7 +2901,6 @@ const UI = {
       const h = this.goldRefHeight();
       if (h > 0) {
         const val = `min(${h}px, calc(100dvh - 130px))`;
-        // on ne touche au style que si la valeur change (évite un recalcul de mise en page)
         if (this._goldCapVal !== val) {
           gb.style.setProperty('max-height', val, 'important');
           this._goldCapVal = val;
@@ -2915,7 +2911,6 @@ const UI = {
       this._goldCapVal = '';
     }
   },
-  // Pré-calcule la hauteur de référence en tâche de fond : l'ouverture de Missions n'a plus rien à mesurer
   warmGoldRef() {
     const gm = E('mod-gold');
     if (!gm || gm.classList.contains('open') || GoldNote.panelOpen) return;
@@ -3352,7 +3347,6 @@ function __initApp(fromHub = false) {
   const _shown = State.cfg.ambiance;
   Season.verify().then(() => __applySeason(_hold, _shown));
   Missions.init();
-  // Préchauffage de la hauteur de réf. (Missions) : au démarrage puis à chaque redimensionnement
   const __warm = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => UI.warmGoldRef());
   setTimeout(__warm, 1500);
   let __rzT;
@@ -3842,7 +3836,7 @@ const Missions = {
   },
   open() {
     if (!this.curData) this.init();
-    const refH = UI.goldRefHeight(); // en cache (préchauffé en arrière-plan) → quasi instantané
+    const refH = UI.goldRefHeight();
     const tw = E('missions-week-toggle-wrap');
     const _day = new Date().getDay();
     const showWeekBtn = _day === 0 || _day === 6;
@@ -3866,7 +3860,6 @@ const Missions = {
     const data = this.weekOff === 0 ? this.curData : this.nextData;
     const now = new Date();
     now.setHours(0, 0, 0, 0);
-    // Le contenu (21 champs) n'est reconstruit que si la semaine ou le jour a changé
     const stamp = this.weekOff + '|' + now.getTime();
     if (this._built !== stamp || this._builtData !== data || !b.firstChild) {
       this._built = stamp;
@@ -3915,12 +3908,9 @@ const Missions = {
     }
     E('mod-missions').classList.add('open');
     this.syncHeight(refH);
-    // Défilement auto sur le jour courant (semaine en cours) ; sinon retour en haut.
-    // On mesure par différence d'offsetTop entre cartes : insensible à l'animation d'ouverture (scale).
     const today = this.weekOff === 0 ? b.querySelector('.today-card') : null;
     b.scrollTop = today && b.firstElementChild ? Math.max(0, today.offsetTop - b.firstElementChild.offsetTop) : 0;
   },
-  // Cale la hauteur de la fenêtre Missions sur celle des Cartes dorées (réf. 25 albums)
   syncHeight(h) {
     const box = E('mod-missions').querySelector('.modal-box');
     if (!box) return;
