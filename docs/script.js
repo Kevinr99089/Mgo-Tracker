@@ -12,7 +12,7 @@ let undoStack  = [],
   noteTimer  = null,
   dockTimer  = null;
 const EMOJIS = D.getElementById('emoji-bank').dataset;
-const APP_VER = '4.5.6 (Web)';
+const APP_VER = '4.5.7 (Web)';
 const SHARE_URL   = 'https://kevinr99089.github.io/Mgo-Tracker/?share=';
 const ALBUM_MIN   = 21;
 const ALBUM_MAX   = 26;
@@ -2868,6 +2868,59 @@ const UI = {
       `<button class="mini-btn print-launch-btn" data-action="do-print">${T('print_btn')}</button>`
     );
   },
+  // Hauteur de la fenêtre Cartes dorées telle qu'elle serait avec 25 albums
+  // (au-delà, on scrolle : l'album 26 et suivants ne grandissent pas la fenêtre)
+  GOLD_REF_ALBUMS: 25,
+  goldRefHeight() {
+    const gb = E('mod-gold') && E('mod-gold').querySelector('.modal-box');
+    const body = gb && gb.querySelector('.modal-body');
+    if (!gb || !body) return 0;
+    if (GoldNote.panelOpen) return this._goldRefH || 0;
+    // Mesure mise en cache : elle ne dépend que de la largeur de la fenêtre et du texte d'aide
+    const hint = E('gold-click-hint');
+    const key = gb.offsetWidth + '|' + (hint ? hint.textContent : '');
+    if (this._goldRefH && key === this._goldRefKey) return this._goldRefH;
+    const real = State.cfg.albums;
+    let h = 0;
+    try {
+      State.cfg.albums = this.GOLD_REF_ALBUMS;
+      this.renderGoldGrid('gold-grid-ctn');
+      h = gb.offsetHeight - body.clientHeight + body.scrollHeight;
+    } catch (e) {
+    } finally {
+      State.cfg.albums = real;
+      try { this.renderGoldGrid('gold-grid-ctn'); } catch (e) {}
+    }
+    if (h > 0) {
+      this._goldRefH = h;
+      this._goldRefKey = key;
+    }
+    return h;
+  },
+  capGold() {
+    const gb = E('mod-gold') && E('mod-gold').querySelector('.modal-box');
+    if (!gb) return;
+    if (State.cfg.albums > this.GOLD_REF_ALBUMS) {
+      const h = this.goldRefHeight();
+      if (h > 0) {
+        const val = `min(${h}px, calc(100dvh - 130px))`;
+        // on ne touche au style que si la valeur change (évite un recalcul de mise en page)
+        if (this._goldCapVal !== val) {
+          gb.style.setProperty('max-height', val, 'important');
+          this._goldCapVal = val;
+        }
+      }
+    } else if (this._goldCapVal) {
+      gb.style.removeProperty('max-height');
+      this._goldCapVal = '';
+    }
+  },
+  // Pré-calcule la hauteur de référence en tâche de fond : l'ouverture de Missions n'a plus rien à mesurer
+  warmGoldRef() {
+    const gm = E('mod-gold');
+    if (!gm || gm.classList.contains('open') || GoldNote.panelOpen) return;
+    try { this.goldRefHeight(); } catch (e) {}
+  },
   renderGoldGrid(id) {
     const c = E(id);
     if (!c) return;
@@ -2979,7 +3032,8 @@ const Actions = {
         cw = cd.offsetWidth,
         isExp = cd.classList.contains('expanded');
       const sibs = [];
-      for (let n = cd.nextElementSibling; n; n = n.nextElementSibling) sibs.push([n, n.getBoundingClientRect().top]);
+      for (let el = cd; el && el.tagName !== 'MAIN' && el.tagName !== 'BODY'; el = el.parentElement)
+        for (let n = el.nextElementSibling; n; n = n.nextElementSibling) sibs.push([n, n.getBoundingClientRect().top]);
       const hint = cd.querySelector('.expand-hint');
       if (isExp) {
         cd.classList.remove('blur-active', 'expanded');
@@ -3159,6 +3213,7 @@ const Actions = {
           PlayerManager.close();
           closeBubbles();
           if (was) return;
+          UI.capGold();
           UI.renderGoldGrid('gold-grid-ctn');
           E('mod-gold').classList.add('open');
           popArrow(a, E('mod-gold'));
@@ -3297,6 +3352,14 @@ function __initApp(fromHub = false) {
   const _shown = State.cfg.ambiance;
   Season.verify().then(() => __applySeason(_hold, _shown));
   Missions.init();
+  // Préchauffage de la hauteur de réf. (Missions) : au démarrage puis à chaque redimensionnement
+  const __warm = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => UI.warmGoldRef());
+  setTimeout(__warm, 1500);
+  let __rzT;
+  window.addEventListener('resize', () => {
+    clearTimeout(__rzT);
+    __rzT = setTimeout(__warm, 300);
+  });
   Share.checkUrl();
   const noteEditor = E('gn-editor');
   if (noteEditor) {
@@ -3779,6 +3842,7 @@ const Missions = {
   },
   open() {
     if (!this.curData) this.init();
+    const refH = UI.goldRefHeight(); // en cache (préchauffé en arrière-plan) → quasi instantané
     const tw = E('missions-week-toggle-wrap');
     const _day = new Date().getDay();
     const showWeekBtn = _day === 0 || _day === 6;
@@ -3799,49 +3863,69 @@ const Missions = {
       }
     }
     const b = E('missions-body');
-    b.innerHTML = '';
     const data = this.weekOff === 0 ? this.curData : this.nextData;
     const now = new Date();
     now.setHours(0, 0, 0, 0);
-    const md = new Date(now);
-    md.setDate(md.getDate() + (md.getDay() === 0 ? -6 : 1 - md.getDay()) + this.weekOff * 7);
-    if (!this._fmt) {
-      const loc = navigator.language || 'fr-FR';
-      this._fmt = {
-        day:   new Intl.DateTimeFormat(loc, { weekday: 'long' }),
-        month: new Intl.DateTimeFormat(loc, { month: 'long'   }),
-      };
-    }
-    const { day: fmtDay, month: fmtMonth } = this._fmt;
-    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(md);
-      d.setDate(md.getDate() + i);
-      const it = d.getTime() === now.getTime() && this.weekOff === 0,
-        c = C('div');
-      c.className = 'mission-day-card' + (it ? ' today-card' : '');
-      c.innerHTML = `<div class="mission-day-label">${cap(fmtDay.format(d))} ${d.getDate()} ${cap(fmtMonth.format(d))} ${d.getFullYear()} ${it ? `<span class="today-badge">${T('today') || ''}</span>` : ''}</div>`;
-      for (let m = 0; m < 3; m++) {
-        const r = C('div');
-        r.className = 'mission-row';
-        const ta = C('textarea');
-        ta.className = 'mission-input';
-        ta.rows = 1;
-        ta.placeholder = (T('miss_ph') || '').replace('{n}', m + 1);
-        ta.value = data[i].texts[m] || '';
-        ta.oninput = () => {
-          ta.style.height = 'auto';
-          ta.style.height = Math.min(ta.scrollHeight, 80) + 'px';
-          data[i].texts[m] = ta.value;
-          this.save();
+    // Le contenu (21 champs) n'est reconstruit que si la semaine ou le jour a changé
+    const stamp = this.weekOff + '|' + now.getTime();
+    if (this._built !== stamp || this._builtData !== data || !b.firstChild) {
+      this._built = stamp;
+      this._builtData = data;
+      const md = new Date(now);
+      md.setDate(md.getDate() + (md.getDay() === 0 ? -6 : 1 - md.getDay()) + this.weekOff * 7);
+      if (!this._fmt) {
+        const loc = navigator.language || 'fr-FR';
+        this._fmt = {
+          day:   new Intl.DateTimeFormat(loc, { weekday: 'long' }),
+          month: new Intl.DateTimeFormat(loc, { month: 'long'   }),
         };
-        ta.onfocus = () => ta.oninput();
-        r.appendChild(ta);
-        c.appendChild(r);
       }
-      b.appendChild(c);
+      const { day: fmtDay, month: fmtMonth } = this._fmt;
+      const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      const frag = D.createDocumentFragment();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(md);
+        d.setDate(md.getDate() + i);
+        const it = d.getTime() === now.getTime() && this.weekOff === 0,
+          c = C('div');
+        c.className = 'mission-day-card' + (it ? ' today-card' : '');
+        c.innerHTML = `<div class="mission-day-label">${cap(fmtDay.format(d))} ${d.getDate()} ${cap(fmtMonth.format(d))} ${d.getFullYear()} ${it ? `<span class="today-badge">${T('today') || ''}</span>` : ''}</div>`;
+        for (let m = 0; m < 3; m++) {
+          const r = C('div');
+          r.className = 'mission-row';
+          const ta = C('textarea');
+          ta.className = 'mission-input';
+          ta.rows = 1;
+          ta.placeholder = (T('miss_ph') || '').replace('{n}', m + 1);
+          ta.value = data[i].texts[m] || '';
+          ta.oninput = () => {
+            ta.style.height = 'auto';
+            ta.style.height = Math.min(ta.scrollHeight, 80) + 'px';
+            data[i].texts[m] = ta.value;
+            this.save();
+          };
+          ta.onfocus = () => ta.oninput();
+          r.appendChild(ta);
+          c.appendChild(r);
+        }
+        frag.appendChild(c);
+      }
+      b.innerHTML = '';
+      b.appendChild(frag);
     }
     E('mod-missions').classList.add('open');
+    this.syncHeight(refH);
+    // Défilement auto sur le jour courant (semaine en cours) ; sinon retour en haut.
+    // On mesure par différence d'offsetTop entre cartes : insensible à l'animation d'ouverture (scale).
+    const today = this.weekOff === 0 ? b.querySelector('.today-card') : null;
+    b.scrollTop = today && b.firstElementChild ? Math.max(0, today.offsetTop - b.firstElementChild.offsetTop) : 0;
+  },
+  // Cale la hauteur de la fenêtre Missions sur celle des Cartes dorées (réf. 25 albums)
+  syncHeight(h) {
+    const box = E('mod-missions').querySelector('.modal-box');
+    if (!box) return;
+    const v = h > 0 ? h + 'px' : '';
+    if (box.style.height !== v) box.style.height = v;
   },
 };
 const GoldNote = {
