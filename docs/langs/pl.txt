@@ -49,6 +49,7 @@
   "undo_ok": "Cofnięto",
   "rst_done": "Reset wykonany",
   "rst_warn": "⚠ CZY NA PEWNO CHCESZ ZRESETOWAĆ WSZYSTKO?\n\nSpowoduje to usunięcie wszystkich danych i uruchomienie kreatora nowego sezonu.",
+  "rst_keep": "Wybrany klimat i misje zostaną zachowane.",
   "del_q": "Usunąć ten wiersz?",
   "print_btn": "DRUKUJ",
   "f_dl": "Plik pobrany",

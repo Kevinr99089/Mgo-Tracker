@@ -49,6 +49,7 @@
   "undo_ok": "Rückgängig gemacht",
   "rst_done": "Zurückgesetzt",
   "rst_warn": "⚠ BIST DU SICHER, DASS DU ALLES ZURÜCKSETZEN MÖCHTEST?\n\nDies löscht alle Daten und startet den Assistenten für die neue Saison.",
+  "rst_keep": "Das ausgewählte Ambiente und die Missionen bleiben erhalten.",
   "del_q": "Diese Zeile löschen?",
   "print_btn": "DRUCKEN",
   "f_dl": "Datei heruntergeladen",

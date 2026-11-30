@@ -49,6 +49,7 @@
   "undo_ok": "Geri alındı",
   "rst_done": "Sıfırlama tamamlandı",
   "rst_warn": "⚠ HER ŞEYİ SIFIRLAMAK İSTEDİĞİNİZDEN EMİN MİSİNİZ?\n\nBu tüm verileri silecek ve yeni sezon sihirbazını başlatacak.",
+  "rst_keep": "Seçilen ambiyans ve görevler korunacak.",
   "del_q": "Bu satırı sil?",
   "print_btn": "YAZDIR",
   "f_dl": "Dosya indirildi",

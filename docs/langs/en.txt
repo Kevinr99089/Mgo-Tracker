@@ -49,6 +49,7 @@
   "undo_ok": "Undone",
   "rst_done": "Reset done",
   "rst_warn": "⚠ ARE YOU SURE YOU WANT TO RESET EVERYTHING?\n\nThis will erase all data and start the new season wizard.",
+  "rst_keep": "The selected ambiance and missions will be kept.",
   "del_q": "Delete this row?",
   "print_btn": "PRINT",
   "f_dl": "File downloaded",

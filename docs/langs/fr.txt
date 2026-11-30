@@ -49,6 +49,7 @@
   "undo_ok": "Annulé",
   "rst_done": "Reset effectué",
   "rst_warn": "⚠ VOULEZ-VOUS VRAIMENT TOUT RÉINITIALISER ?\n\nCela va effacer toutes les données et démarrer l'assistant de nouvelle saison.",
+  "rst_keep": "L'ambiance sélectionnée et les missions seront conservées.",
   "del_q": "Supprimer cette ligne ?",
   "print_btn": "IMPRIMER",
   "f_dl": "Fichier téléchargé",

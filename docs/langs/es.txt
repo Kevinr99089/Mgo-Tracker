@@ -49,6 +49,7 @@
   "undo_ok": "Deshecho",
   "rst_done": "Reinicio completado",
   "rst_warn": "⚠ ¿ESTÁS SEGURO DE QUE QUIERES REINICIAR TODO?\n\nEsto borrará todos los datos y abrirá el asistente de nueva temporada.",
+  "rst_keep": "El ambiente seleccionado y las misiones se conservarán.",
   "del_q": "¿Eliminar esta fila?",
   "print_btn": "IMPRIMIR",
   "f_dl": "Archivo descargado",

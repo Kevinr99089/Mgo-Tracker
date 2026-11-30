@@ -49,6 +49,7 @@
   "undo_ok": "Annullato",
   "rst_done": "Reset completato",
   "rst_warn": "⚠ SEI SICURO DI VOLER REIMPOSTARE TUTTO?\n\nQuesto cancellerà tutti i dati e avvierà la procedura guidata per la nuova stagione.",
+  "rst_keep": "L'atmosfera selezionata e le missioni verranno conservate.",
   "del_q": "Eliminare questa riga?",
   "print_btn": "STAMPA",
   "f_dl": "File scaricato",

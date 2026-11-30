@@ -49,6 +49,7 @@
   "undo_ok": "Desfeito",
   "rst_done": "Reinicialização concluída",
   "rst_warn": "⚠ TEM CERTEZA QUE DESEJA REINICIAR TUDO?\n\nIsso apagará todos os dados e iniciará o assistente de nova temporada.",
+  "rst_keep": "O ambiente selecionado e as missões serão mantidos.",
   "del_q": "Excluir esta linha?",
   "print_btn": "IMPRIMIR",
   "f_dl": "Arquivo baixado",

@@ -49,6 +49,7 @@
   "undo_ok": "Ongedaan gemaakt",
   "rst_done": "Reset uitgevoerd",
   "rst_warn": "⚠ WEET JE ZEKER DAT JE ALLES WIL RESETTEN?\n\nDit zal alle gegevens wissen en de nieuwe seizoen wizard starten.",
+  "rst_keep": "De geselecteerde sfeer en de missies blijven behouden.",
   "del_q": "Deze rij verwijderen?",
   "print_btn": "AFDRUKKEN",
   "f_dl": "Bestand gedownload",
