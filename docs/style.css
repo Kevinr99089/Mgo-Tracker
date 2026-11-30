@@ -185,15 +185,23 @@ html.is-shiney .sp-title span{font-size:.6em;vertical-align:middle}
 .dock-btn.active svg{filter:drop-shadow(0 0 6px var(--p));transform:scale(1.08)}
 .dock-btn.active .dock-label{color:var(--p)}
 .popover{
-  position:fixed;bottom:92px;left:50%;transform:translateX(-50%) scale(.9);
+  position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(12px) scale(.92);transform-origin:var(--ox,50%) 100%;
   width:288px;min-width:288px;
   background:rgba(8,8,22,.78);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
   border:1px solid rgba(139,92,246,.38);border-radius:24px;padding:10px;
-  opacity:0;pointer-events:none;
+  opacity:0;pointer-events:none;visibility:hidden;
   box-shadow:0 20px 52px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.09);
-  transition:opacity .2s,transform .2s,width .3s var(--ease);overflow:hidden;z-index:9600
+  transition:opacity .15s ease-in,transform .18s ease-in,width .3s var(--ease),visibility 0s .18s;overflow:hidden;z-index:9600
 }
-.popover.show{opacity:1;transform:translateX(-50%) scale(1);pointer-events:auto}
+.popover.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1);pointer-events:auto;visibility:visible;transition:opacity .2s ease-out,transform .44s cubic-bezier(.34,1.32,.64,1),width .3s var(--ease),visibility 0s}
+.pop-arrow{position:fixed;bottom:84px;left:50%;width:22px;height:9px;margin-left:-11px;z-index:9601;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.5);transform-origin:50% 0;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(139,92,246,.5);transition:opacity .12s ease-in,transform .16s ease-in,visibility 0s .16s}
+.pop-arrow::after{content:'';position:absolute;inset:0 2px 2px;clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(14,12,34,.94)}
+.popover.show + .pop-arrow{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease-out .06s,transform .4s cubic-bezier(.34,1.5,.64,1) .06s,visibility 0s}
+@media print{.pop-arrow{display:none!important}}
+#mod-gold,#mod-missions{inset:auto;bottom:92px;left:50%;width:min(760px,calc(100vw - 20px));display:block;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:9600;pointer-events:none;transform:translateX(-50%) translateY(12px) scale(.92);transform-origin:var(--ox,50%) 100%;transition:opacity .15s ease-in,transform .18s ease-in,visibility 0s .18s}
+#mod-gold.open,#mod-missions.open{pointer-events:auto;transform:translateX(-50%) translateY(0) scale(1);transition:opacity .2s ease-out,transform .44s cubic-bezier(.34,1.32,.64,1),visibility 0s}
+#mod-gold .modal-box,#mod-missions .modal-box{width:100%;max-width:none!important;max-height:calc(100dvh - 130px)!important;transform:none!important;opacity:1!important;transition:none!important}
+#mod-gold.open + .pop-arrow,#mod-missions.open + .pop-arrow{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease-out .06s,transform .4s cubic-bezier(.34,1.5,.64,1) .06s,visibility 0s}
 .menu-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;color:var(--txt);font-size:.9rem;cursor:pointer;user-select:none;font-weight:500}
 .menu-item:hover{background:rgba(255,255,255,.05)}
 .menu-item.no-hover:hover{background:transparent}
@@ -435,7 +443,10 @@ output#toast{display:block}
 .initAmbiance-pill.is-season:not(.active){animation:ambseas 2.6s var(--ease) infinite}
 @keyframes ambseas{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
 .dock-btn[data-action="open-gold-mod"]{color:var(--gold)}
-.dock-btn[data-action="open-missions"]{color:#c4b5fd}
+.dock-btn[data-action="open-missions"]{color:rgba(255,255,255,.92)}
+.dock-btn.active[data-action="open-gold-mod"]{background:linear-gradient(135deg,rgba(245,158,11,.3),rgba(250,204,21,.12));color:var(--gold)!important;box-shadow:inset 0 0 0 1px rgba(245,158,11,.5)}
+.dock-btn.active[data-action="open-gold-mod"] svg{filter:drop-shadow(0 0 6px var(--gold))}
+.dock-btn.active[data-action="open-gold-mod"] .dock-label{color:var(--gold)}
 .full-mode .menu-item.no-hover[data-full-only]{display:grid;grid-template-columns:max-content 1fr;align-items:center;cursor:default;user-select:none;padding-top:4px;padding-bottom:4px}
 .menu-item[data-action="reset-all"]{color:var(--err)}
 #gold-note-panel{display:none;flex-direction:column;gap:12px}

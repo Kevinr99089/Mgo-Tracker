@@ -56,6 +56,7 @@ return d})();
 <button class="menu-item" id="btn-version-switch"><span id="__switch-lbl"></span></button>
 <button class="menu-item" data-action="reset-all"><span data-i18n="rst_all"></span></button>
 </menu>
+<i class="pop-arrow"></i>
 <section class="popover" id="pop-players">
 <header id="players-view-head">
 <div class="pv-head-actions">
@@ -78,8 +79,11 @@ return d})();
 <button class="mini-btn btn-save-players" data-action="save-players" data-i18n="save_ply"></button>
 </footer>
 </section>
+<i class="pop-arrow"></i>
 <div class="modal-overlay" id="mod-gold"><article class="modal-box"><header class="modal-head"><button class="mini-btn" data-action="toggle-gold-note" id="btn-gold-note" style="margin-left:0" data-i18n="gn_note_btn"></button><span data-i18n="gold_mgr"></span><button class="mini-btn cb danger" data-action="close-gold" data-e="cls"></button></header><section class="modal-body"><p data-i18n="gold_hint" id="gold-click-hint"></p><div id="gold-grid-ctn"></div><div id="gold-note-panel"><div class="gn-toolbar"><button id="btn-gn-green" class="gn-color-btn active" onclick="GoldNote.setColor('g')" data-i18n-aria="gn_col_g">🟢</button><button id="btn-gn-red" class="gn-color-btn" onclick="GoldNote.setColor('r')" data-i18n-aria="gn_col_r">🔴</button><span id="gn-color-lbl" class="gn-color-lbl" data-i18n="gn_col_g"></span><span class="gn-sep"></span><div class="gn-fmt-btns"><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('enc')"><span class="gn-enc-preview" data-i18n="gn_entourer"></span></button><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('ul')"><span class="gn-ul-preview" data-i18n="gn_surligner"></span></button><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('col')"><span class="gn-col-preview" data-i18n="gn_colorer"></span></button></div></div><div id="gn-editor" class="gn-editor" contenteditable="true" spellcheck="false" data-i18n-ph="gn_ph"></div><div class="gn-gen-section"><button class="mini-btn gn-drawer-toggle" id="btn-gn-drawer" onclick="GoldNote.toggleDrawer()"><i class="gn-arrow">▶</i> <span data-i18n="gn_drawer_lbl"></span></button><div id="gn-drawer" class="gn-drawer"><div id="gn-names-wrap" class="gn-names-wrap"><div class="gn-names-lbl" data-i18n="gn_names_lbl"></div><div id="gn-names-list" class="gn-names-list"></div></div><button class="mini-btn gn-gen-btn" onclick="GoldNote.genStructure()" data-i18n="gn_gen_btn"></button></div></div></div></section></article></div>
+<i class="pop-arrow"></i>
 <div class="modal-overlay" id="mod-missions"><article class="modal-box"><header class="modal-head"><span id="missions-week-toggle-wrap"></span><span data-i18n="miss_ttl"></span><button class="mini-btn cb danger" data-action="close-missions" data-e="cls"></button></header><div class="missions-scroll" id="missions-body"></div></article></div>
+<i class="pop-arrow"></i>
 <main class="app-container" id="main-app">
   <header id="app-header">
     <div class="app-hdr-left">

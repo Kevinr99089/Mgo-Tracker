@@ -12,7 +12,7 @@ let undoStack  = [],
   noteTimer  = null,
   dockTimer  = null;
 const EMOJIS = D.getElementById('emoji-bank').dataset;
-const APP_VER = '4.5.5 (Web)';
+const APP_VER = '4.5.6 (Web)';
 const SHARE_URL   = 'https://kevinr99089.github.io/Mgo-Tracker/?share=';
 const ALBUM_MIN   = 21;
 const ALBUM_MAX   = 26;
@@ -354,6 +354,44 @@ function buildAlbumPills(container, onChange) {
 function closeAllPopovers() {
   Q('.popover').forEach((p) => p.classList.remove('show'));
 }
+function popArrow(btn, pop) {
+  const ar = pop.nextElementSibling;
+  if (!ar || !ar.classList.contains('pop-arrow')) return;
+  const b = btn.getBoundingClientRect(),
+    w = pop.offsetWidth,
+    l = (window.innerWidth - w) / 2;
+  const x = Math.min(Math.max(b.left + b.width / 2, l + 28), l + w - 28);
+  ar.style.left = x + 'px';
+  pop.style.setProperty('--ox', x - l + 'px');
+}
+function closeBubbles() {
+  if (E('mod-gold').classList.contains('open')) {
+    if (GoldNote.panelOpen) GoldNote.close();
+    E('mod-gold').classList.remove('open');
+    UI.rerender();
+  }
+  E('mod-missions').classList.remove('open');
+}
+(function () {
+  const init = () => {
+    [
+      ['pop-menu', 'toggle-menu'],
+      ['pop-players', 'toggle-players'],
+      ['mod-gold', 'open-gold-mod'],
+      ['mod-missions', 'open-missions'],
+    ].forEach(([id, act]) => {
+      const el = E(id),
+        btn = D.querySelector(`[data-action="${act}"]`);
+      if (!el || !btn) return;
+      new MutationObserver(() => btn.classList.toggle('active', el.classList.contains('open') || el.classList.contains('show'))).observe(el, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    });
+  };
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
 function withExpandedState(fn) {
   const expanded = [...Q('.glass-card.expanded')].map((c) => ({
     sec:  c.dataset.sec,
@@ -2883,6 +2921,7 @@ const Actions = {
       !t.closest('.modal-overlay')
     ) {
       closeAllPopovers();
+      closeBubbles();
       if (dockEl) dockEl.classList.remove('dock-lit');
       PlayerManager.close();
     }
@@ -2937,7 +2976,10 @@ const Actions = {
     }
     if (cd && e.type === 'dblclick' && !a && !c) {
       const ch = cd.offsetHeight,
+        cw = cd.offsetWidth,
         isExp = cd.classList.contains('expanded');
+      const sibs = [];
+      for (let n = cd.nextElementSibling; n; n = n.nextElementSibling) sibs.push([n, n.getBoundingClientRect().top]);
       const hint = cd.querySelector('.expand-hint');
       if (isExp) {
         cd.classList.remove('blur-active', 'expanded');
@@ -2948,21 +2990,30 @@ const Actions = {
         if (hint) hint.textContent = T('col_hint');
       }
       requestAnimationFrame(() => {
-        const ch2 = cd.offsetHeight,
-          r = ch / Math.max(ch2, 1);
-        cd.style.transformOrigin = 'top center';
-        cd.style.transition = 'none';
-        cd.style.transform = `scaleY(${r})`;
-        requestAnimationFrame(() => {
-          cd.style.transition = 'transform 0.42s var(--ease)';
-          cd.style.transform = 'scaleY(1)';
-          setTimeout(() => {
-            cd.style.cssText = '';
-            cd.classList.remove('transitioning');
-            if (isExp) cd.classList.remove('blur-out');
-            else cd.classList.add('blur-active');
-          }, 440);
-        });
+        const lite = !!cd.closest('.lite-mode');
+        if (!lite) {
+          const ease = 'cubic-bezier(.22,1,.36,1)';
+          cd.style.transformOrigin = 'top center';
+          cd.animate(
+            [
+              { transform: `scale(${cw / Math.max(cd.offsetWidth, 1)},${ch / Math.max(cd.offsetHeight, 1)})` },
+              { transform: 'none' },
+            ],
+            { duration: 440, easing: ease }
+          );
+          const gs = cd.querySelector('.grid-scroll');
+          if (gs) gs.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], { duration: 440, easing: 'ease-out' });
+          sibs.forEach(([n, t0]) => {
+            const dy = t0 - n.getBoundingClientRect().top;
+            if (Math.abs(dy) > 1) n.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 440, easing: ease });
+          });
+        }
+        setTimeout(() => {
+          cd.style.cssText = '';
+          cd.classList.remove('transitioning');
+          if (isExp) cd.classList.remove('blur-out');
+          else cd.classList.add('blur-active');
+        }, 440);
       });
       return;
     }
@@ -2979,6 +3030,8 @@ const Actions = {
           const opening = !p1.classList.contains('show');
           p1.classList.toggle('show', opening);
           a.classList.toggle('active', opening);
+          popArrow(a, p1);
+          if (opening) closeBubbles();
           if (opening) {
             p2.classList.remove('show');
             PlayerManager.close();
@@ -2990,6 +3043,8 @@ const Actions = {
           const opening = !p2.classList.contains('show');
           p2.classList.toggle('show', opening);
           a.classList.toggle('active', opening);
+          popArrow(a, p2);
+          if (opening) closeBubbles();
           if (opening) {
             p1.classList.remove('show');
             D.querySelector('[data-action="toggle-menu"]')?.classList.remove('active');
@@ -3057,7 +3112,7 @@ const Actions = {
         'reset-all': () => {
           UI.dialog({
             title: T('rst_all'),
-            msg: T('rst_warn'),
+            msg: T('rst_warn') + (i18n.rst_keep ? '\n\n' + i18n.rst_keep : ''),
             checkbox: { label: T('keep_ply'), checked: true },
             buttons: [
               { label: T('btn_cancel'), cls: '', cb: null },
@@ -3067,7 +3122,16 @@ const Actions = {
                 cb: () => {
                   const kp = E('dialog-checkUrl')?.checked !== false;
                   const ul = kp ? [...State.cfg.usersList] : [`${T('ply')} 1`];
+                  const kept = [];
+                  try {
+                    Object.keys(localStorage)
+                      .filter((k) => k.startsWith('mgo_missions'))
+                      .forEach((k) => kept.push([k, LS.getItem(k)]));
+                  } catch (_) {}
+                  const amb = State.cfg.ambiance,
+                    ambS = State.cfg.ambStatic;
                   LS.clear();
+                  kept.forEach(([k, v]) => LS.setItem(k, v));
                   LS.setItem(
                     STORAGE.CFG,
                     JSON.stringify({
@@ -3077,8 +3141,8 @@ const Actions = {
                       gold_ex: [],
                       hidden: [],
                       setup_done: false,
-                      ambiance: 0,
-                      ambStatic: false,
+                      ambiance: amb,
+                      ambStatic: ambS,
                       seed: Date.now(),
                       usersList: ul,
                     })
@@ -3090,10 +3154,14 @@ const Actions = {
           });
         },
         'open-gold-mod': () => {
+          const was = E('mod-gold').classList.contains('open');
           Q('.popover').forEach((p) => p.classList.remove('show'));
           PlayerManager.close();
+          closeBubbles();
+          if (was) return;
           UI.renderGoldGrid('gold-grid-ctn');
           E('mod-gold').classList.add('open');
+          popArrow(a, E('mod-gold'));
         },
         'toggle-gold-note': () => GoldNote.toggle(),
         'close-gold': () => {
@@ -3102,9 +3170,13 @@ const Actions = {
           UI.rerender();
         },
         'open-missions': () => {
+          const was = E('mod-missions').classList.contains('open');
           Q('.popover').forEach((p) => p.classList.remove('show'));
           PlayerManager.close();
+          closeBubbles();
+          if (was) return;
           Missions.open();
+          popArrow(a, E('mod-missions'));
         },
         'close-missions': () => E('mod-missions').classList.remove('open'),
         'add-gold-row': () => {
