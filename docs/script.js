@@ -2753,9 +2753,86 @@ const UI = {
     if (hc) hc.textContent = tot;
     if (hg) hg.textContent = gSet.size;
   },
-  updateVis() {
+  _visCleanup: null,
+  _visAnims: [],
+  updateVis(animate) {
     const hs = new Set(State.cfg.hidden);
-    Q('.anim-section').forEach((e) => e.classList.toggle('hidden', hs.has(e.dataset.sec)));
+    const cards = [...Q('.anim-section')];
+    if (this._visCleanup) this._visCleanup();
+    const flip =
+      animate === true &&
+      !D.querySelector('.lite-mode') &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!flip) {
+      cards.forEach((e) => e.classList.toggle('hidden', hs.has(e.dataset.sec)));
+      return;
+    }
+    const leaving = cards.filter((e) => hs.has(e.dataset.sec) && !e.classList.contains('hidden'));
+    const entering = cards.filter((e) => !hs.has(e.dataset.sec) && e.classList.contains('hidden'));
+    if (!leaving.length && !entering.length) return;
+    const moved = new Set([...leaving, ...entering]);
+    const movers = new Map();
+    moved.forEach((cd) => {
+      for (let el = cd; el && el.tagName !== 'MAIN' && el.tagName !== 'BODY'; el = el.parentElement)
+        for (let n = el.nextElementSibling; n; n = n.nextElementSibling)
+          if (!moved.has(n) && n.offsetHeight > 0) movers.set(n, n.getBoundingClientRect().top);
+    });
+    const boxes = leaving.map((e) => ({ e, t: e.offsetTop, l: e.offsetLeft, w: e.offsetWidth, h: e.offsetHeight }));
+    D.body.classList.add('vis-anim');
+    boxes.forEach(({ e, t, l, w, h }) => {
+      const s = e.style;
+      s.setProperty('transition', 'none');
+      s.setProperty('position', 'absolute');
+      s.setProperty('top', t + 'px');
+      s.setProperty('left', l + 'px');
+      s.setProperty('width', w + 'px');
+      s.setProperty('height', h + 'px');
+      s.setProperty('margin', '0');
+      s.setProperty('pointer-events', 'none');
+    });
+    entering.forEach((e) => e.classList.remove('hidden'));
+    const shifts = [];
+    movers.forEach((t0, n) => {
+      const dy = t0 - n.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) shifts.push([n, dy]);
+    });
+    const ease = 'cubic-bezier(.22,1,.36,1)';
+    const anims = [];
+    shifts.forEach(([n, dy]) =>
+      anims.push(n.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 380, easing: ease }))
+    );
+    entering.forEach((e) =>
+      anims.push(
+        e.animate(
+          [{ opacity: 0, transform: 'translateY(-14px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+          { duration: 340, easing: ease }
+        )
+      )
+    );
+    leaving.forEach((e) =>
+      anims.push(
+        e.animate(
+          [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-14px) scale(.97)' }],
+          { duration: 260, easing: 'ease-out', fill: 'forwards' }
+        )
+      )
+    );
+    this._visAnims = anims;
+    let timer = 0;
+    this._visCleanup = () => {
+      clearTimeout(timer);
+      anims.forEach((a) => a.cancel());
+      boxes.forEach(({ e }) => {
+        ['transition', 'position', 'top', 'left', 'width', 'height', 'margin', 'pointer-events'].forEach((p) =>
+          e.style.removeProperty(p)
+        );
+        e.classList.add('hidden');
+      });
+      D.body.classList.remove('vis-anim');
+      this._visAnims = [];
+      this._visCleanup = null;
+    };
+    timer = setTimeout(this._visCleanup, 400);
   },
   renderGoldEx() {
     const c = E('gold-list');
@@ -3488,7 +3565,7 @@ function __initApp(fromHub = false) {
         ? State.cfg.hidden.filter((x) => x !== id)
         : [...State.cfg.hidden, id];
       State.saveCfg();
-      UI.updateVis();
+      UI.updateVis(true);
     }
   });
   UI.renderGoldGrid('setup-gold-grid');
