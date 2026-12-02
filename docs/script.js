@@ -12,7 +12,7 @@ let undoStack  = [],
   noteTimer  = null,
   dockTimer  = null;
 const EMOJIS = D.getElementById('emoji-bank').dataset;
-const APP_VER = '4.5.7 (Web)';
+const APP_VER = '4.5.8 (Web)';
 const SHARE_URL   = 'https://kevinr99089.github.io/Mgo-Tracker/?share=';
 const ALBUM_MIN   = 21;
 const ALBUM_MAX   = 26;
@@ -2127,8 +2127,11 @@ const UI = {
       }
       if (m <= 3) a.ticker.maxFPS = 30;
       pixiApp = () => a.destroy(true, { children: true, texture: true, baseTexture: true });
-      if (State.cfg.ambStatic)
-        setTimeout(() => a.ticker.stop(), m === 2 || m === 3 || m >= 5 ? 350 : 50);
+      if (State.cfg.ambStatic) {
+        a.ticker.stop();
+        const t0 = performance.now() + 100;
+        for (let i = 0; i < 3; i++) a.ticker.update(t0 + i * 50);
+      }
     } else {
       bg.style.background = '#0a1228';
       const PW = 128,
