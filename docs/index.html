@@ -8,7 +8,7 @@
 <title>Mgo Tracker</title>
 <link href="favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="manifest.json" rel="manifest"/>
-<link href="icon-192.png" rel="apple-touch-icon"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon"/>
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
@@ -26,8 +26,8 @@ return d})();
 </script>
 </head>
 <body>
-<div id="emoji-bank" style="display:none"
-  data-dic="🎲" data-str="★" data-ful="⚡" data-lit="🪶" data-shr="🔗" data-ok="✅" data-cls="✕">
+<div id="emoji-bank"
+	data-dic="🎲" data-str="★" data-ful="⚡" data-lit="🪶" data-shr="🔗" data-ok="✅" data-cls="✕">
 </div>
 <section id="__hub">
 <article id="__hub-card"><div class="hub-deck"><div class="hub-dc hub-dc1"></div><div class="hub-dc hub-dc2" data-e="dic"></div><div class="hub-dc hub-dc3"></div></div><h2 data-i18n="hub_ttl"></h2><p id="__hub-sub"></p><button class="hub-btn hub-btn-full" data-pick-version="full"><span class="hub-btn-icon" data-e="ful"></span><span class="hub-btn-texts"><span class="hub-btn-lbl" data-i18n="ver_full" id="__hub-lbl-full"></span><span class="hub-btn-desc" data-i18n="ver_full_d" id="__hub-desc-full"></span></span><span class="hub-btn-arr">›</span></button><button class="hub-btn hub-btn-lite" data-pick-version="lite"><span class="hub-btn-icon" data-e="lit"></span><span class="hub-btn-texts"><span class="hub-btn-lbl" data-i18n="ver_lite" id="__hub-lbl-lite"></span><span class="hub-btn-desc" data-i18n="ver_lite_d" id="__hub-desc-lite"></span></span><span class="hub-btn-arr">›</span></button></article>
@@ -47,7 +47,7 @@ return d})();
 <button class="menu-item" data-action="save-file"><span data-i18n="save_f"></span></button>
 <button class="menu-item" data-action="load"><span data-i18n="load_f"></span></button>
 <hr class="hr-sep"/>
-<div class="menu-item"><span><span data-i18n="alb_cnt"></span> <b id="lbl-alb">24</b></span><div id="alb-pills" style="display:flex;gap:3px"></div></div>
+<div class="menu-item"><span><span data-i18n="alb_cnt"></span> <b id="lbl-alb">24</b></span><div id="alb-pills"></div></div>
 <div class="menu-item no-hover" data-full-only=""><span id="initAmbiance-tog-btn" class="initAmbiance-main-btn"><span data-i18n="amb_lbl"></span><br><span id="initAmbiance-sub-lbl" class="initAmbiance-sub"></span></span><div id="initAmbiance-sel"></div></div>
 <hr class="hr-sep"/>
 <button class="menu-item" data-action="toggle-print-sub"><span data-i18n="print_lbl"></span><span class="print-arrow">▼</span></button>
@@ -80,59 +80,59 @@ return d})();
 </footer>
 </section>
 <i class="pop-arrow"></i>
-<div class="modal-overlay" id="mod-gold"><article class="modal-box"><header class="modal-head"><button class="mini-btn" data-action="toggle-gold-note" id="btn-gold-note" style="margin-left:0" data-i18n="gn_note_btn"></button><span data-i18n="gold_mgr"></span><button class="mini-btn cb danger" data-action="close-gold" data-e="cls"></button></header><section class="modal-body"><p data-i18n="gold_hint" id="gold-click-hint"></p><div id="gold-grid-ctn"></div><div id="gold-note-panel"><div class="gn-toolbar"><button id="btn-gn-green" class="gn-color-btn active" onclick="GoldNote.setColor('g')" data-i18n-aria="gn_col_g">🟢</button><button id="btn-gn-red" class="gn-color-btn" onclick="GoldNote.setColor('r')" data-i18n-aria="gn_col_r">🔴</button><span id="gn-color-lbl" class="gn-color-lbl" data-i18n="gn_col_g"></span><span class="gn-sep"></span><div class="gn-fmt-btns"><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('enc')"><span class="gn-enc-preview" data-i18n="gn_entourer"></span></button><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('ul')"><span class="gn-ul-preview" data-i18n="gn_surligner"></span></button><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('col')"><span class="gn-col-preview" data-i18n="gn_colorer"></span></button></div></div><div id="gn-editor" class="gn-editor" contenteditable="true" spellcheck="false" data-i18n-ph="gn_ph"></div><div class="gn-gen-section"><button class="mini-btn gn-drawer-toggle" id="btn-gn-drawer" onclick="GoldNote.toggleDrawer()"><i class="gn-arrow">▶</i> <span data-i18n="gn_drawer_lbl"></span></button><div id="gn-drawer" class="gn-drawer"><div id="gn-names-wrap" class="gn-names-wrap"><div class="gn-names-lbl" data-i18n="gn_names_lbl"></div><div id="gn-names-list" class="gn-names-list"></div></div><button class="mini-btn gn-gen-btn" onclick="GoldNote.genStructure()" data-i18n="gn_gen_btn"></button></div></div></div></section></article></div>
+<div class="modal-overlay" id="mod-gold"><article class="modal-box"><header class="modal-head"><button class="mini-btn" data-action="toggle-gold-note" id="btn-gold-note" data-i18n="gn_note_btn"></button><span data-i18n="gold_mgr"></span><button class="mini-btn cb danger" data-action="close-gold" data-e="cls"></button></header><section class="modal-body"><p data-i18n="gold_hint" id="gold-click-hint"></p><div id="gold-grid-ctn"></div><div id="gold-note-panel"><div class="gn-toolbar"><button id="btn-gn-green" class="gn-color-btn active" onclick="GoldNote.setColor('g')" data-i18n-aria="gn_col_g">🟢</button><button id="btn-gn-red" class="gn-color-btn" onclick="GoldNote.setColor('r')" data-i18n-aria="gn_col_r">🔴</button><span id="gn-color-lbl" class="gn-color-lbl" data-i18n="gn_col_g"></span><span class="gn-sep"></span><div class="gn-fmt-btns"><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('enc')"><span class="gn-enc-preview" data-i18n="gn_entourer"></span></button><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('ul')"><span class="gn-ul-preview" data-i18n="gn_surligner"></span></button><button class="gn-fmt-btn" onmousedown="GoldNote.saveSelection(event)" ontouchstart="GoldNote.saveSelection(event)" onclick="GoldNote.applyFormat('col')"><span class="gn-col-preview" data-i18n="gn_colorer"></span></button></div></div><div id="gn-editor" class="gn-editor" contenteditable="true" spellcheck="false" data-i18n-ph="gn_ph"></div><div class="gn-gen-section"><button class="mini-btn gn-drawer-toggle" id="btn-gn-drawer" onclick="GoldNote.toggleDrawer()"><i class="gn-arrow">▶</i> <span data-i18n="gn_drawer_lbl"></span></button><div id="gn-drawer" class="gn-drawer"><div id="gn-names-wrap" class="gn-names-wrap"><div class="gn-names-lbl" data-i18n="gn_names_lbl"></div><div id="gn-names-list" class="gn-names-list"></div></div><button class="mini-btn gn-gen-btn" onclick="GoldNote.genStructure()" data-i18n="gn_gen_btn"></button></div></div></div></section></article></div>
 <i class="pop-arrow"></i>
 <div class="modal-overlay" id="mod-missions"><article class="modal-box"><header class="modal-head"><span id="missions-week-toggle-wrap"></span><span data-i18n="miss_ttl"></span><button class="mini-btn cb danger" data-action="close-missions" data-e="cls"></button></header><div class="missions-scroll" id="missions-body"></div></article></div>
 <i class="pop-arrow"></i>
 <main class="app-container" id="main-app">
-  <header id="app-header">
-    <div class="app-hdr-left">
-      <div class="app-hdr-deck" id="app-hdr-deck">
-        <div class="ahd-c ahd-c1"></div>
-        <div class="ahd-c ahd-c2" data-e="str"></div>
-        <div class="ahd-c ahd-c3"></div>
-      </div>
-      <div class="app-hdr-brand-info">
-        <span class="app-hdr-title">Mgo <em>Tracker</em></span>
-      </div>
-      <input type="text" id="app-header-note" class="app-hdr-note" placeholder="Note...">
-    </div>
-    <div class="app-hdr-right">
-      <span class="hdr-stat"><svg width="11" height="16" viewBox="0 0 11 16" style="flex-shrink:0"><rect x=".5" y=".5" width="10" height="15" rx="2" fill="rgba(99,102,241,.35)" stroke="rgba(99,102,241,.7)" stroke-width="1"/><text x="5.5" y="11" font-size="7" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="700">★</text></svg><span class="hdr-stat-val" id="hdr-cards">—</span></span>
-      <span class="hdr-stat"><svg width="11" height="16" viewBox="0 0 11 16" style="flex-shrink:0"><rect x=".5" y=".5" width="10" height="15" rx="2" fill="rgba(251,191,36,.2)" stroke="rgba(251,191,36,.7)" stroke-width="1"/><text x="5.5" y="11" font-size="7" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-weight="700">★</text></svg><span class="hdr-stat-val" id="hdr-gold">—</span></span>
-    </div>
-  </header>
-  <section id="gen-cards"></section>
-  <section class="glass-card anim-section" data-sec="Gold" id="sec-gold">
-    <header class="card-header">
-      <div class="user-info">
-        <div class="user-avatar gold-ava">
-          <div class="ua-inner">
-            <svg width="38" height="20" viewBox="0 0 38 20" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;overflow:visible">
-              <g transform="rotate(-9,6.7,10)"><rect x="1" y="2" width="11" height="16" rx="2.5" fill="#fbbf24"/><text x="6.7" y="10" font-size="7" fill="rgba(255,255,255,0.9)" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">★</text></g>
-              <g transform="rotate(9,30.5,10)"><rect x="25" y="2" width="11" height="16" rx="2.5" fill="#2563eb"/><text x="30.5" y="10" font-size="6" fill="white" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">◆</text></g>
-              <line x1="14.5" y1="7" x2="23" y2="7" stroke="#fbbf24" stroke-width="1" stroke-linecap="round"/>
-              <polyline points="21,5 23,7 21,9" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="23" y1="13" x2="14.5" y2="13" stroke="#93c5fd" stroke-width="1" stroke-linecap="round"/>
-              <polyline points="16.5,11 14.5,13 16.5,15" fill="none" stroke="#93c5fd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="ua-vsep"></div>
-            <span class="ua-gold-label" data-i18n="gold_exhdr"></span>
-          </div>
-        </div>
-        <p class="user-name" data-i18n="gold_exhdr"></p>
-      </div>
-      <button class="mini-btn" data-action="add-gold-row" data-i18n="add_btn"></button>
-    </header>
-    <section class="gold-content"><ul id="gold-list"></ul></section>
-  </section>
+	<header id="app-header">
+		<div class="app-hdr-left">
+			<div class="app-hdr-deck" id="app-hdr-deck">
+				<div class="ahd-c ahd-c1"></div>
+				<div class="ahd-c ahd-c2" data-e="str"></div>
+				<div class="ahd-c ahd-c3"></div>
+			</div>
+			<div class="app-hdr-brand-info">
+				<span class="app-hdr-title">Mgo <em>Tracker</em></span>
+			</div>
+			<input type="text" id="app-header-note" class="app-hdr-note" placeholder="Note...">
+		</div>
+		<div class="app-hdr-right">
+			<span class="hdr-stat"><svg width="11" height="16" viewBox="0 0 11 16" class="svg-shrink"><rect x=".5" y=".5" width="10" height="15" rx="2" fill="rgba(99,102,241,.35)" stroke="rgba(99,102,241,.7)" stroke-width="1"/><text x="5.5" y="11" font-size="7" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="700">★</text></svg><span class="hdr-stat-val" id="hdr-cards">—</span></span>
+			<span class="hdr-stat"><svg width="11" height="16" viewBox="0 0 11 16" class="svg-shrink"><rect x=".5" y=".5" width="10" height="15" rx="2" fill="rgba(251,191,36,.2)" stroke="rgba(251,191,36,.7)" stroke-width="1"/><text x="5.5" y="11" font-size="7" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-weight="700">★</text></svg><span class="hdr-stat-val" id="hdr-gold">—</span></span>
+		</div>
+	</header>
+	<section id="gen-cards"></section>
+	<section class="glass-card anim-section" data-sec="Gold" id="sec-gold">
+		<header class="card-header">
+			<div class="user-info">
+				<div class="user-avatar gold-ava">
+					<div class="ua-inner">
+						<svg width="38" height="20" viewBox="0 0 38 20" xmlns="http://www.w3.org/2000/svg" class="svg-shrink svg-visible">
+							<g transform="rotate(-9,6.7,10)"><rect x="1" y="2" width="11" height="16" rx="2.5" fill="#fbbf24"/><text x="6.7" y="10" font-size="7" fill="rgba(255,255,255,0.9)" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">★</text></g>
+							<g transform="rotate(9,30.5,10)"><rect x="25" y="2" width="11" height="16" rx="2.5" fill="#2563eb"/><text x="30.5" y="10" font-size="6" fill="white" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">◆</text></g>
+							<line x1="14.5" y1="7" x2="23" y2="7" stroke="#fbbf24" stroke-width="1" stroke-linecap="round"/>
+							<polyline points="21,5 23,7 21,9" fill="none" stroke="#fbbf24" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+							<line x1="23" y1="13" x2="14.5" y2="13" stroke="#93c5fd" stroke-width="1" stroke-linecap="round"/>
+							<polyline points="16.5,11 14.5,13 16.5,15" fill="none" stroke="#93c5fd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+						<div class="ua-vsep"></div>
+						<span class="ua-gold-label" data-i18n="gold_exhdr"></span>
+					</div>
+				</div>
+				<p class="user-name" data-i18n="gold_exhdr"></p>
+			</div>
+			<button class="mini-btn" data-action="add-gold-row" data-i18n="add_btn"></button>
+		</header>
+		<section class="gold-content"><ul id="gold-list"></ul></section>
+	</section>
 </main>
 <div class="modal-overlay" id="mod-dialog"><article class="modal-box"><header class="modal-head"><span id="dialog-title"></span><button class="mini-btn cb danger" id="dialog-close-btn" data-e="cls"></button></header><section class="modal-body"><p id="dialog-msg"></p></section><div id="dialog-checkUrl-wrap"></div><div id="dialog-btns"></div></article></div><div class="modal-overlay" id="mod-import"><article class="modal-box"><header class="modal-head"><span data-i18n="imp_ttl"></span></header><section class="modal-body"><p data-i18n="imp_msg"></p><div id="import-preview"><div id="import-name"></div><div id="import-stats"></div></div><section id="import-step-1"><button class="big-btn" id="btn-import-quick"></button><div class="import-btn-row"><button class="big-btn" data-i18n="imp_add" id="btn-import-confirm"></button><button class="mini-btn" data-i18n="imp_rep" id="btn-import-replace"></button></div><button class="mini-btn" data-i18n="imp_cancel" id="btn-import-cancel"></button></section><section id="import-step-2"><p data-i18n="imp_rep_q"></p><div class="import-confirm-row" id="import-player-select"></div><div class="import-btn-row"><button class="mini-btn" data-i18n="imp_back" id="btn-import-replace-back"></button><button class="mini-btn" data-i18n="imp_ok" disabled="" id="btn-import-replace-confirm"></button></div></section></section></article></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
 <script src="script.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+	window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
 }
 </script>
 </body>
