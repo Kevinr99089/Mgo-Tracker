@@ -121,5 +121,6 @@
   "edit_q": "Wil je je wijzigingen annuleren?",
   "edit_cont": "✏️ Doorgaan",
   "btn_rst": "🗑️ Resetten",
-  "date_ph": "DD/MM"
+  "date_ph": "DD/MM",
+  "sav_err": "⚠️ Opslaan mislukt: opslag vol of geblokkeerd."
 }

@@ -121,5 +121,6 @@
   "edit_q": "Voulez-vous annuler vos modifications ?",
   "edit_cont": "✏️ Continuer",
   "btn_rst": "🗑️ Réinitialiser",
-  "date_ph": "JJ/MM"
+  "date_ph": "JJ/MM",
+  "sav_err": "⚠️ Sauvegarde impossible : stockage plein ou bloqué."
 }

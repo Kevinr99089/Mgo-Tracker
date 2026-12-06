@@ -121,5 +121,6 @@
   "edit_q": "您要取消更改嗎？",
   "edit_cont": "✏️ 繼續",
   "btn_rst": "🗑️ 重置",
-  "date_ph": "DD/MM"
+  "date_ph": "DD/MM",
+  "sav_err": "⚠️ 無法儲存：儲存空間已滿或被封鎖。"
 }

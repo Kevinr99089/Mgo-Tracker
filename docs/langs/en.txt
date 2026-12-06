@@ -121,5 +121,6 @@
   "edit_q": "Do you want to cancel your changes?",
   "edit_cont": "✏️ Continue",
   "btn_rst": "🗑️ Reset",
-  "date_ph": "DD/MM"
+  "date_ph": "DD/MM",
+  "sav_err": "⚠️ Could not save: storage full or blocked."
 }

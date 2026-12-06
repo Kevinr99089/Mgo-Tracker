@@ -121,5 +121,6 @@
   "edit_q": "Vuoi annullare le modifiche?",
   "edit_cont": "✏️ Continua",
   "btn_rst": "🗑️ Ripristina",
-  "date_ph": "GG/MM"
+  "date_ph": "GG/MM",
+  "sav_err": "⚠️ Salvataggio impossibile: memoria piena o bloccata."
 }

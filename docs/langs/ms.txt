@@ -121,5 +121,6 @@
   "edit_q": "Adakah anda mahu membatalkan perubahan?",
   "edit_cont": "✏️ Teruskan",
   "btn_rst": "🗑️ Set Semula",
-  "date_ph": "HH/BB"
+  "date_ph": "HH/BB",
+  "sav_err": "⚠️ Tidak dapat menyimpan: storan penuh atau disekat."
 }

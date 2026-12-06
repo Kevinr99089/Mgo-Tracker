@@ -121,5 +121,6 @@
   "edit_q": "¿Deseas cancelar tus cambios?",
   "edit_cont": "✏️ Continuar",
   "btn_rst": "🗑️ Restablecer",
-  "date_ph": "DD/MM"
+  "date_ph": "DD/MM",
+  "sav_err": "⚠️ No se pudo guardar: almacenamiento lleno o bloqueado."
 }

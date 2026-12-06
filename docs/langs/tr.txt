@@ -121,5 +121,6 @@
   "edit_q": "Değişikliklerinizi iptal etmek istiyor musunuz?",
   "edit_cont": "✏️ Devam Et",
   "btn_rst": "🗑️ Sıfırla",
-  "date_ph": "GG/AA"
+  "date_ph": "GG/AA",
+  "sav_err": "⚠️ Kaydedilemedi: depolama dolu veya engelli."
 }

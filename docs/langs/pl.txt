@@ -121,5 +121,6 @@
   "edit_q": "Czy chcesz anulować zmiany?",
   "edit_cont": "✏️ Kontynuuj",
   "btn_rst": "🗑️ Resetuj",
-  "date_ph": "DD/MM"
+  "date_ph": "DD/MM",
+  "sav_err": "⚠️ Nie można zapisać: pamięć pełna lub zablokowana."
 }

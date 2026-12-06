@@ -121,5 +121,6 @@
   "edit_q": "Möchten Sie Ihre Änderungen verwerfen?",
   "edit_cont": "✏️ Weiter",
   "btn_rst": "🗑️ Zurücksetzen",
-  "date_ph": "TT/MM"
+  "date_ph": "TT/MM",
+  "sav_err": "⚠️ Speichern nicht möglich: Speicher voll oder blockiert."
 }
