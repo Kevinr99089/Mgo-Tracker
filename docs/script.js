@@ -12,7 +12,7 @@ let undoStack = [],
 	noteTimer = null,
 	dockTimer = null;
 const EMOJIS = D.getElementById('emoji-bank').dataset;
-const APP_VER = '4.5.9 (Web)';
+const APP_VER = '4.5.10 (Web)';
 const SHARE_URL = 'https://kevinr99089.github.io/Mgo-Tracker/?share=';
 const ALBUM_MIN = 21;
 const ALBUM_MAX = 26;
@@ -79,27 +79,25 @@ function tr() {
 }
 
 const Season = {
-	off: null,
-	ok() {
-		return this.off !== null;
-	},
+	off: 0,
 	now() {
-		return new Date(Date.now() + (this.off || 0));
+		return new Date(Date.now() + this.off);
 	},
 	async verify() {
 		try {
 			const o = await (window.__NT || Promise.resolve(null));
-			if (Number.isFinite(o)) this.off = o;
+			if (Number.isFinite(o)) {
+				this.off = o;
+				return true;
+			}
 		} catch {}
-		return this.ok();
+		return false;
 	},
 	isHalloween(d) {
-		if (!this.ok()) return false;
 		d = d || this.now();
 		return d.getMonth() === 9 && (d.getDate() === 30 || d.getDate() === 31);
 	},
 	isXmas(d) {
-		if (!this.ok()) return false;
 		d = d || this.now();
 		const mo = d.getMonth(),
 			dy = d.getDate();
@@ -4013,29 +4011,33 @@ function __pickVersion(v, btn) {
 		__initApp();
 	}
 }
-function __applySeason(hold, shown) {
+function __applySeason(live) {
 	const ev = Season.event(),
 		root = D.documentElement,
-		bg = E('ambient-bg');
+		bg = E('ambient-bg'),
+		before = State.cfg.ambiance;
 	root.classList.toggle('is-halloween', ev !== null && ev.amb === 5);
 	root.classList.toggle('is-xmas', ev !== null && ev.amb === 6);
-	if (State.cfg.ambiance === shown) {
-		const keep = hold !== null && ev !== null && ev.amb === hold;
-		let amb = keep ? hold : shown;
-		if (hold !== null && !keep) State.cfg.ambPrev = null;
-		if (ev !== null && State.cfg.ambSeas !== ev.id) {
-			if (amb !== ev.amb) State.cfg.ambPrev = amb;
-			State.cfg.ambSeas = ev.id;
-			amb = ev.amb;
-		}
-		if (hold !== null || amb !== State.cfg.ambiance) {
-			State.cfg.ambiance = amb;
-			State.saveCfg();
-		}
-		if (hold !== null && !keep && ev === null) setTimeout(() => UI.toast(T('cheat_3')), 900);
-		if (amb !== shown) UI.initAmbiance();
+	let amb = before,
+		over = false;
+	if (amb >= 5 && !Season.allowed(amb)) {
+		amb = Season.allowed(State.cfg.ambPrev) ? State.cfg.ambPrev : 0;
+		State.cfg.ambPrev = null;
+		State.cfg.ambSeas = '';
+		over = true;
 	}
-	if (bg) bg.classList.toggle('hw-tint', State.cfg.ambiance !== 5 && Season.isHalloween());
+	if (ev !== null && State.cfg.ambSeas !== ev.id) {
+		if (amb !== ev.amb) State.cfg.ambPrev = amb;
+		State.cfg.ambSeas = ev.id;
+		amb = ev.amb;
+	}
+	if (over || amb !== before) {
+		State.cfg.ambiance = amb;
+		State.saveCfg();
+	}
+	if (over && ev === null) setTimeout(() => UI.toast(T('cheat_3')), 900);
+	if (live && amb !== before) UI.initAmbiance();
+	if (bg) bg.classList.toggle('hw-tint', amb !== 5 && Season.isHalloween());
 	if (!LITE_MODE) UI.renderAmbiaSel();
 }
 function __initApp(fromHub = false) {
@@ -4057,11 +4059,10 @@ function __initApp(fromHub = false) {
 		State.saveCfg();
 		setTimeout(() => UI.toast(T('cheat_1')), 2500);
 	}
-	const _hold = State.cfg.ambiance >= 5 ? State.cfg.ambiance : null;
-	if (_hold !== null)
-		State.cfg.ambiance = Season.allowed(State.cfg.ambPrev) ? State.cfg.ambPrev : 0;
-	const _shown = State.cfg.ambiance;
-	Season.verify().then(() => __applySeason(_hold, _shown));
+	__applySeason(false);
+	Season.verify().then((ok) => {
+		if (ok) __applySeason(true);
+	});
 	Missions.init();
 	const __warm = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => UI.warmGoldRef());
 	setTimeout(__warm, 1500);
