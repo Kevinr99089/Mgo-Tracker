@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mgo-tracker-4.5.10 (Web)-d7f15450';
+const CACHE_NAME = 'mgo-tracker-4.5.10 (Web)-5129e567';
 const CACHE_PREFIX = 'mgo-tracker-';
 const CORE_ASSETS = [
   './',

@@ -4035,7 +4035,11 @@ function __applySeason(live) {
 		State.cfg.ambiance = amb;
 		State.saveCfg();
 	}
-	if (over && ev === null) setTimeout(() => UI.toast(T('cheat_3')), 900);
+	if (!live) Season.gone = over;
+	else if (over || (Season.gone && ev === null)) {
+		const cheat = over && Math.abs(Season.off) > 1728e5;
+		setTimeout(() => UI.toast(T(cheat ? 'cheat_1' : 'cheat_3')), Math.max(0, 2500 - performance.now()));
+	}
 	if (live && amb !== before) UI.initAmbiance();
 	if (bg) bg.classList.toggle('hw-tint', amb !== 5 && Season.isHalloween());
 	if (!LITE_MODE) UI.renderAmbiaSel();
@@ -4060,9 +4064,7 @@ function __initApp(fromHub = false) {
 		setTimeout(() => UI.toast(T('cheat_1')), 2500);
 	}
 	__applySeason(false);
-	Season.verify().then((ok) => {
-		if (ok) __applySeason(true);
-	});
+	Season.verify().then(() => __applySeason(true));
 	Missions.init();
 	const __warm = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => UI.warmGoldRef());
 	setTimeout(__warm, 1500);
