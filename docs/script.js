@@ -12,7 +12,7 @@ let undoStack = [],
 	noteTimer = null,
 	dockTimer = null;
 const EMOJIS = D.getElementById('emoji-bank').dataset;
-const APP_VER = '4.5.10 (Web)';
+const APP_VER = '4.5.11 (Web)';
 const SHARE_URL = 'https://kevinr99089.github.io/Mgo-Tracker/?share=';
 const ALBUM_MIN = 21;
 const ALBUM_MAX = 26;
@@ -1595,6 +1595,14 @@ const UI = {
 				const gH6 = () => a.screen.height || bg.offsetHeight || window.innerHeight;
 				const vT6 = () => gH6() * 0.0625;
 				const vH6 = () => gH6() * 0.625;
+				const ph6 = () => {
+					const d = Season.now(),
+						mo = d.getMonth(),
+						dy = d.getDate();
+					return mo === 0 || (mo === 11 && dy >= 26) ? 2 : mo === 11 && dy === 25 ? 1 : 0;
+				};
+				const phase6 = ph6(),
+					dir6 = phase6 === 2 ? -1 : 1;
 				const dotOc6 = C('canvas');
 				dotOc6.width = dotOc6.height = 32;
 				const dg6 = dotOc6.getContext('2d'),
@@ -1792,6 +1800,13 @@ const UI = {
 					sg6.lineTo(x + w, y + h / 2);
 					sg6.stroke();
 				});
+				let emptyOc6 = null;
+				if (phase6 === 1) {
+					emptyOc6 = C('canvas');
+					emptyOc6.width = 210;
+					emptyOc6.height = 150;
+					emptyOc6.getContext('2d').drawImage(sleighOc6, 0, 0);
+				}
 				sg6.fillStyle = '#dc2626';
 				sg6.beginPath();
 				sg6.ellipse(140, 62, 20, 23, 0, 0, Math.PI * 2);
@@ -1835,10 +1850,10 @@ const UI = {
 				sg6.beginPath();
 				sg6.arc(174, 42, 5, 0, Math.PI * 2);
 				sg6.fill();
-				const sleighSpr6 = new PIXI.Sprite(new PIXI.Texture(new PIXI.BaseTexture(sleighOc6)));
+				const sleighSpr6 = new PIXI.Sprite(new PIXI.Texture(new PIXI.BaseTexture(emptyOc6 || sleighOc6)));
 				sleighSpr6.anchor.set(0.5);
 				const grp6 = new PIXI.Container();
-				grp6.rotation = -0.07;
+				grp6.rotation = -0.07 * dir6;
 				const reins6 = new PIXI.Graphics();
 				const deers6 = [];
 				const leadT6 = deerTex6(true),
@@ -1855,6 +1870,206 @@ const UI = {
 					deers6.push({ spr, ph: i * 0.8, bx: spr.x });
 				}
 				a.stage.addChild(grp6);
+				let scene6 = null,
+					santaC6 = null,
+					arm6 = null,
+					roof6 = null;
+				const drawRoof6 = (W, H, yb) => {
+					const y0 = yb - W * 0.09,
+						y1 = yb + W * 0.09;
+					roof6.clear();
+					roof6.beginFill(0x131b3b, 1);
+					roof6.moveTo(0, y0 + 8);
+					roof6.lineTo(W, y1 + 8);
+					roof6.lineTo(W, H);
+					roof6.lineTo(0, H);
+					roof6.closePath();
+					roof6.endFill();
+					roof6.lineStyle(2, 0xffffff, 0.06);
+					for (let k = 1; k < 4; k++) {
+						const o = k * W * 0.07;
+						roof6.moveTo(0, y0 + 8 + o);
+						roof6.lineTo(W, y1 + 8 + o);
+					}
+					roof6.lineStyle(0);
+					roof6.beginFill(0xeaf2ff, 0.96);
+					roof6.moveTo(0, y0 - 12);
+					roof6.lineTo(W, y1 - 12);
+					roof6.lineTo(W, y1 + 8);
+					roof6.lineTo(0, y0 + 8);
+					roof6.closePath();
+					roof6.endFill();
+				};
+				if (phase6 === 1) {
+					const mk6 = (w, h, f) => {
+						const c = C('canvas');
+						c.width = w * 2;
+						c.height = h * 2;
+						const g = c.getContext('2d');
+						g.scale(2, 2);
+						g.lineCap = 'round';
+						f(g);
+						return new PIXI.Texture(new PIXI.BaseTexture(c, { resolution: 2 }));
+					};
+					const rr6 = (g, x, y, w, h, r, col) => {
+						g.beginPath();
+						g.moveTo(x + r, y);
+						g.arcTo(x + w, y, x + w, y + h, r);
+						g.arcTo(x + w, y + h, x, y + h, r);
+						g.arcTo(x, y + h, x, y, r);
+						g.arcTo(x, y, x + w, y, r);
+						g.closePath();
+						g.fillStyle = col;
+						g.fill();
+					};
+					const dot6 = (g, x, y, r, col) => {
+						g.beginPath();
+						g.arc(x, y, r, 0, Math.PI * 2);
+						g.fillStyle = col;
+						g.fill();
+					};
+					const chimTex6 = mk6(220, 190, (g) => {
+						g.fillStyle = '#9a4a36';
+						g.fillRect(30, 30, 160, 160);
+						g.strokeStyle = 'rgba(232,215,196,0.5)';
+						g.lineWidth = 2;
+						for (let r = 0; r < 10; r++) {
+							const y = 30 + r * 16;
+							g.beginPath();
+							g.moveTo(30, y);
+							g.lineTo(190, y);
+							g.stroke();
+							for (let x = 30 + (r % 2) * 20; x < 190; x += 40) {
+								g.beginPath();
+								g.moveTo(x, y);
+								g.lineTo(x, y + 16);
+								g.stroke();
+							}
+						}
+						const sh = g.createLinearGradient(30, 0, 190, 0);
+						sh.addColorStop(0, 'rgba(255,255,255,0.08)');
+						sh.addColorStop(1, 'rgba(0,0,0,0.32)');
+						g.fillStyle = sh;
+						g.fillRect(30, 30, 160, 160);
+						rr6(g, 10, 12, 200, 24, 6, '#7a3326');
+						rr6(g, 4, 0, 212, 18, 9, '#f8fafc');
+					});
+					const santaTex6 = mk6(220, 300, (g) => {
+						rr6(g, 74, 206, 32, 62, 10, '#b91c1c');
+						rr6(g, 114, 206, 32, 62, 10, '#b91c1c');
+						rr6(g, 70, 266, 36, 30, 10, '#1a1410');
+						rr6(g, 114, 266, 36, 30, 10, '#1a1410');
+						rr6(g, 66, 288, 44, 10, 5, '#0b0b0b');
+						rr6(g, 110, 288, 44, 10, 5, '#0b0b0b');
+						rr6(g, 70, 254, 40, 14, 7, '#f8fafc');
+						rr6(g, 110, 254, 40, 14, 7, '#f8fafc');
+						const bg6 = g.createLinearGradient(56, 0, 164, 0);
+						bg6.addColorStop(0, '#ef4444');
+						bg6.addColorStop(0.5, '#dc2626');
+						bg6.addColorStop(1, '#a61b1b');
+						g.beginPath();
+						g.moveTo(70, 122);
+						g.lineTo(150, 122);
+						g.quadraticCurveTo(172, 160, 166, 226);
+						g.lineTo(54, 226);
+						g.quadraticCurveTo(48, 160, 70, 122);
+						g.closePath();
+						g.fillStyle = bg6;
+						g.fill();
+						rr6(g, 52, 220, 116, 16, 8, '#f8fafc');
+						rr6(g, 104, 140, 12, 82, 5, '#f8fafc');
+						rr6(g, 54, 178, 112, 18, 4, '#171717');
+						rr6(g, 95, 174, 30, 26, 5, '#fbbf24');
+						rr6(g, 102, 181, 16, 12, 3, '#171717');
+						g.strokeStyle = '#c21f1f';
+						g.lineWidth = 24;
+						g.beginPath();
+						g.moveTo(62, 148);
+						g.lineTo(50, 204);
+						g.stroke();
+						rr6(g, 36, 194, 28, 12, 6, '#f8fafc');
+						dot6(g, 48, 216, 12, '#f8fafc');
+						dot6(g, 59, 211, 5, '#f8fafc');
+						dot6(g, 110, 92, 27, '#f5c9a6');
+						dot6(g, 93, 100, 6, 'rgba(244,114,114,0.45)');
+						dot6(g, 127, 100, 6, 'rgba(244,114,114,0.45)');
+						g.beginPath();
+						g.moveTo(82, 92);
+						g.bezierCurveTo(78, 142, 98, 160, 110, 160);
+						g.bezierCurveTo(122, 160, 142, 142, 138, 92);
+						g.quadraticCurveTo(110, 118, 82, 92);
+						g.closePath();
+						g.fillStyle = '#f8fafc';
+						g.fill();
+						g.fillStyle = '#ffffff';
+						g.beginPath();
+						g.ellipse(99, 102, 13, 7, 0.25, 0, Math.PI * 2);
+						g.fill();
+						g.beginPath();
+						g.ellipse(121, 102, 13, 7, -0.25, 0, Math.PI * 2);
+						g.fill();
+						dot6(g, 110, 97, 6.5, '#fb7185');
+						g.strokeStyle = '#9f1239';
+						g.lineWidth = 3;
+						g.beginPath();
+						g.arc(110, 110, 6, Math.PI * 0.15, Math.PI * 0.85);
+						g.stroke();
+						dot6(g, 99, 89, 3.4, '#1f2937');
+						dot6(g, 121, 89, 3.4, '#1f2937');
+						dot6(g, 100, 88, 1.1, '#ffffff');
+						dot6(g, 122, 88, 1.1, '#ffffff');
+						g.strokeStyle = '#f8fafc';
+						g.lineWidth = 5;
+						g.beginPath();
+						g.moveTo(92, 80);
+						g.lineTo(106, 78);
+						g.moveTo(114, 78);
+						g.lineTo(128, 80);
+						g.stroke();
+						g.beginPath();
+						g.moveTo(80, 62);
+						g.quadraticCurveTo(80, 20, 114, 14);
+						g.quadraticCurveTo(148, 10, 158, 42);
+						g.lineTo(142, 62);
+						g.closePath();
+						g.fillStyle = '#dc2626';
+						g.fill();
+						rr6(g, 72, 54, 76, 18, 9, '#f8fafc');
+						dot6(g, 160, 48, 9, '#f8fafc');
+						dot6(g, 36, 272, 24, '#166534');
+						dot6(g, 30, 264, 8, 'rgba(255,255,255,0.12)');
+						rr6(g, 28, 240, 16, 12, 4, '#14532d');
+						rr6(g, 22, 246, 28, 5, 2, '#fde68a');
+						rr6(g, 22, 228, 16, 14, 2, '#2563eb');
+						rr6(g, 28, 228, 4, 14, 1, '#fde68a');
+					});
+					const armTex6 = mk6(50, 120, (g) => {
+						g.strokeStyle = '#dc2626';
+						g.lineWidth = 24;
+						g.beginPath();
+						g.moveTo(25, 112);
+						g.lineTo(25, 44);
+						g.stroke();
+						rr6(g, 11, 44, 28, 14, 7, '#f8fafc');
+						dot6(g, 25, 30, 13, '#f8fafc');
+						dot6(g, 40, 34, 6, '#f8fafc');
+					});
+					scene6 = new PIXI.Container();
+					const chimSpr6 = new PIXI.Sprite(chimTex6);
+					chimSpr6.anchor.set(0.5, 0);
+					chimSpr6.y = 144;
+					santaC6 = new PIXI.Container();
+					const santaSpr6 = new PIXI.Sprite(santaTex6);
+					santaSpr6.anchor.set(0.5);
+					arm6 = new PIXI.Sprite(armTex6);
+					arm6.anchor.set(0.5, 0.933);
+					arm6.position.set(48, 2);
+					santaC6.addChild(santaSpr6, arm6);
+					scene6.addChild(chimSpr6, santaC6);
+					a.stage.addChild(scene6);
+					roof6 = new PIXI.Graphics();
+					a.stage.addChild(roof6);
+				}
 				const flakes6 = [];
 				for (let i = 0; i < 110; i++) {
 					const spr = new PIXI.Sprite(dotTex6);
@@ -1873,7 +2088,21 @@ const UI = {
 					});
 				}
 				let lw6 = 0,
-					lh6 = 0;
+					lh6 = 0,
+					lm6 = -1e9,
+					hb6 = 0,
+					tp6 = 0,
+					vc6 = 0,
+					cy6 = null,
+					rb6 = false,
+					lyb6 = 0,
+					lrw6 = 0;
+				const measure6 = () => {
+					const hd = E('app-header');
+					tp6 = bg.getBoundingClientRect().top;
+					hb6 = hd ? hd.getBoundingClientRect().bottom : 0;
+					vc6 = window.innerHeight / 2;
+				};
 				a.ticker.add(() => {
 					const n = performance.now(),
 						W = gW6(),
@@ -1881,6 +2110,14 @@ const UI = {
 						vT = vT6(),
 						vH = vH6(),
 						vB = vT + vH;
+					if (n - lm6 > 300) {
+						lm6 = n;
+						measure6();
+						if (!rb6 && ph6() !== phase6) {
+							rb6 = true;
+							setTimeout(() => UI.initAmbiance(), 0);
+						}
+					}
 					if (W !== lw6 || H !== lh6) {
 						lw6 = W;
 						lh6 = H;
@@ -1916,9 +2153,10 @@ const UI = {
 						hills6.closePath();
 						hills6.endFill();
 					}
+					const ms6 = Math.min(W * 0.36, vH * 0.36);
 					moon6.x = W * 0.78;
-					moon6.y = vT + vH * 0.11;
-					moon6.width = moon6.height = Math.min(W * 0.36, vH * 0.36);
+					moon6.y = hb6 > 0 ? hb6 - tp6 + 8 + ms6 * 0.22 : vT + vH * 0.11;
+					moon6.width = moon6.height = ms6;
 					stars6.forEach((st) => {
 						st.ph += st.sp;
 						st.spr.x = st.x * W;
@@ -1927,9 +2165,32 @@ const UI = {
 						st.spr.alpha = 0.25 + 0.55 * Math.abs(Math.sin(st.ph));
 					});
 					const sc6 = Math.min(((W / 1.1) * 0.86) / 780, (vH * 0.3) / 150);
-					grp6.scale.set(sc6);
-					grp6.x = W / 2 + 30 * sc6;
-					grp6.y = vT + vH * 0.3 + Math.sin(n * 0.0011) * vH * 0.022;
+					const ty6 = vc6 - tp6;
+					if (phase6 === 1) {
+						const s6 = Math.min(W * 0.62, vH * 0.34) / 300,
+							cyT6 = ty6 - 60 * s6,
+							scP6 = sc6 * 0.8;
+						cy6 = cy6 === null ? cyT6 : cy6 + (cyT6 - cy6) * 0.12;
+						scene6.scale.set(s6);
+						scene6.position.set(W / 2, cy6);
+						santaC6.y = Math.sin(n * 0.0025) * 2;
+						arm6.rotation = 0.5 + Math.sin(n * 0.0065) * 0.3;
+						const minY6 = hb6 > 0 ? hb6 - tp6 + 14 + 70 * scP6 : vT + vH * 0.12;
+						grp6.scale.set(scP6);
+						grp6.x = W * 0.44 + 40 * scP6;
+						grp6.y = Math.max(minY6, cy6 - 150 * s6 - 80 * scP6) + Math.sin(n * 0.0011) * vH * 0.012;
+						const yb6 = cy6 + 270 * s6;
+						if (W !== lrw6 || Math.abs(yb6 - lyb6) > 0.5) {
+							lrw6 = W;
+							lyb6 = yb6;
+							drawRoof6(W, H, yb6);
+						}
+					} else {
+						cy6 = cy6 === null ? ty6 : cy6 + (ty6 - cy6) * 0.12;
+						grp6.scale.set(dir6 * sc6, sc6);
+						grp6.x = W / 2 + dir6 * 40 * sc6;
+						grp6.y = cy6 + Math.sin(n * 0.0011) * vH * 0.022;
+					}
 					deers6.forEach((d, i) => {
 						d.spr.y = Math.sin(n * 0.0042 + d.ph) * 6;
 						d.spr.rotation = Math.sin(n * 0.0042 + d.ph) * 0.05;
@@ -1956,6 +2217,17 @@ const UI = {
 						f.spr.alpha = f.al;
 					});
 				});
+				const rz6 = () => {
+					if (!a.renderer || !a.ticker) {
+						window.removeEventListener('resize', rz6);
+						return;
+					}
+					if (a.ticker.started) return;
+					lm6 = -1e9;
+					cy6 = null;
+					a.ticker.update(performance.now());
+				};
+				window.addEventListener('resize', rz6);
 			}
 			if (m === 0 || m === 1) {
 				a.ticker.add(() => {
