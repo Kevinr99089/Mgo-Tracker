@@ -83,9 +83,24 @@ const Season = {
 	now() {
 		return new Date(Date.now() + this.off);
 	},
+	async confirm() {
+		const c = new AbortController(),
+			t = setTimeout(() => c.abort(), 3000);
+		try {
+			const r = await fetch('https://www.cloudflare.com/cdn-cgi/trace', { cache: 'no-store', signal: c.signal });
+			const m = r.ok ? /(^|\n)ts=([0-9.]+)/.exec(await r.text()) : null;
+			const ms = m ? parseFloat(m[2]) * 1e3 : NaN;
+			return Number.isFinite(ms) && ms > 17e11 ? ms - Date.now() : null;
+		} catch {
+			return null;
+		} finally {
+			clearTimeout(t);
+		}
+	},
 	async verify() {
 		try {
-			const o = await (window.__NT || Promise.resolve(null));
+			let o = await (window.__NT || Promise.resolve(null));
+			if (Number.isFinite(o) && Math.abs(o) > 1728e5) o = await this.confirm();
 			if (Number.isFinite(o)) {
 				this.off = o;
 				return true;
